@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "agentStop": [
+      {
+        "type": "command",
+        "bash": "PY=\"$(command -v python3 || command -v python)\"; [ -n \"$PY\" ] && exec \"$PY\" \"$COPILOT_PLUGIN_ROOT/engine/hook.py\"; exit 0",
+        "powershell": "$ErrorActionPreference='SilentlyContinue'; $raw=[Console]::In.ReadToEnd(); $sid=''; try { $sid=($raw | ConvertFrom-Json).sessionId } catch {}; if (-not $sid) { exit 0 }; $hook=Join-Path $env:COPILOT_PLUGIN_ROOT 'engine\\hook.py'; if (Get-Command py -ErrorAction SilentlyContinue) { & py -3 $hook --sid $sid } elseif (Get-Command python -ErrorAction SilentlyContinue) { & python $hook --sid $sid }; exit 0",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

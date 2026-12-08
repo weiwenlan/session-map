@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="zh-CN" data-kind="mixed">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交接简报</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+<style>
+/* Briefing + handoff, v7.2: one page you can act on after a week away. Warm-white shell like the main digest page. */
+:root{
+  --page:#f6f5f2;--card:#fff;--ink:#1d1f22;--muted:#5f6369;--soft:#8a8d93;--line:#e4e2dd;--surface2:#faf9f6;
+  --accent:#c8102e;--accent-soft:rgba(200,16,46,.07);--accent-line:rgba(200,16,46,.36);
+  --ok:#15803d;--ok-soft:rgba(21,128,61,.09);--warn:#b45309;--warn-soft:rgba(180,83,9,.09);--bad:#b91c1c;--bad-soft:rgba(185,28,28,.08);
+  --bar:#c8102e;--bar2:#d9d6cf;
+  --ft-ground:#faf9f6;--ft-band:rgba(29,31,34,.052);--ft-card:#fff;--ft-cardline:#e4e2dd;--ft-root:#1d1f22;--ft-root-ink:#fff;--ft-root-line:#1d1f22;--ft-topic-line:#1d1f22;--ft-selbg:#f1f1ef;--ft-main:#7f8186;--ft-side:#c8cacd;--ft-meta:#686c74;--ft-ctl:#d6d3cc;
+  --ft-open-bg:#fffaf0;--ft-open-line:#e3aa55;--ft-open-ink:#92400e;--ft-open-twig:#d4953a;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --page:#141519;--card:#1d1f25;--ink:#e9e7e3;--muted:#aeb2ba;--soft:#80858f;--line:#30333b;--surface2:#23252c;
+  --accent:#ff5b66;--accent-soft:rgba(255,91,102,.12);--accent-line:rgba(255,91,102,.45);
+  --ok:#4ade80;--ok-soft:rgba(74,222,128,.12);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.12);--bad:#f87171;--bad-soft:rgba(248,113,113,.12);
+  --bar:#ff5b66;--bar2:#3a3d46;
+  --ft-ground:#17181c;--ft-band:rgba(255,255,255,.055);--ft-card:#2a2c32;--ft-cardline:#3d4048;--ft-root:#3a3d44;--ft-root-ink:#fff;--ft-root-line:#9a9da5;--ft-topic-line:#9a9da5;--ft-selbg:#33363d;--ft-main:#81848b;--ft-side:#484b52;--ft-meta:#9aa0a9;--ft-ctl:#41444d;
+  --ft-open-bg:rgba(233,180,95,.08);--ft-open-line:rgba(233,180,95,.45);--ft-open-ink:#e9b45f;--ft-open-twig:rgba(233,180,95,.55);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page)}
+body{font-family:var(--font);color:var(--ink);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.page{max-width:720px;margin:0 auto;padding:30px 16px 72px}
+@media (min-width:600px){.page{padding:40px 24px 80px}}
+header{margin:0 0 12px}
+.kicker{display:flex;align-items:center;gap:9px;margin:0 0 9px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--accent)}
+.kicker::before{content:none}
+.kicker{flex-wrap:wrap;gap:4px 9px;letter-spacing:.08em}
+.kicker .kt::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:1px}
+.kicker .kn2{letter-spacing:0;color:var(--soft)}
+.sidc{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:0 7px}
+.sidc:hover{color:var(--accent);border-color:var(--accent-line)}
+h1{font-size:21px;line-height:1.42;margin:0 0 7px;font-weight:700;letter-spacing:.01em}
+@media (min-width:600px){h1{font-size:24px}}
+.lede{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.lab{color:var(--soft);font-size:12px;margin-right:5px;white-space:nowrap}
+.ev{font-family:var(--mono);font-size:10.5px;color:var(--soft);padding:0 3px;border-radius:4px;vertical-align:1px;white-space:nowrap;margin-left:3px}
+.ev:hover,.ev[aria-expanded=true]{color:var(--accent);background:var(--accent-soft)}
+/* 首屏：关键数字 */
+.keynums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0 10px}
+.kn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 11px 7px;min-width:0}
+.kn .kl{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+.kn .kv{display:block;font-size:20px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-top:1px}
+.kn .ks{font-size:11.5px;color:var(--soft);margin-left:2px}
+.kn .kh{display:block;font-size:12px;color:var(--soft);line-height:1.45;margin-top:2px}
+.kn .kh s{text-decoration-color:var(--soft)}
+/* 首屏：现在、日期、马上能用、花费 */
+.now{margin:8px 0 0;padding:7px 11px;border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:10px;font-size:13.5px;line-height:1.6}
+.now .nh{margin:0 0 2px;display:flex;align-items:baseline;gap:8px}
+.now .nl{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--accent)}
+.now .nw{font-size:13px;font-weight:700;color:var(--accent)}
+.chip.say .v::before{content:"› ";color:var(--accent);font-weight:700}
+.now .np{display:block}
+.now .np .lab{font-size:11.5px}
+.now .use{margin:3px 0 0}
+/* 现在: background runs, stale note */
+.now .stale{margin-left:auto;font-size:11.5px;color:var(--soft);font-weight:400}
+.now .stale.old{color:var(--warn)}
+.now .past{color:var(--bad);font-weight:600;margin-left:4px;font-size:12px}
+.now .np a.tref{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent-line)}
+.now .ptr{margin-top:5px;padding-top:5px;border-top:1px dashed var(--accent-line)}
+.now .ptr a.tref{font-weight:650}
+.now .ptr .due{font-family:var(--mono);font-size:12px;color:var(--accent);margin-left:6px;white-space:nowrap}
+.now .ptr .cnt{font-size:12px;color:var(--soft);margin-left:6px;white-space:nowrap}
+.bg{margin:8px 0 0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.bg .bh{margin:0 0 3px;font-size:12px;color:var(--muted);font-weight:600;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.bg .bh .c{font-family:var(--mono);font-weight:400;color:var(--soft)}
+.bg .bh .bs{font-weight:400;color:var(--soft);margin-left:auto}
+.runs{margin:4px 0 0;display:grid;gap:4px}
+.runs li{font-size:13px;line-height:1.5;padding:2px 0}
+.runs li+li{border-top:1px dashed var(--line);padding-top:4px}
+.runs .rw{font-weight:600}
+.runs .rk{color:var(--muted)}
+.runs .rd{display:block;font-size:12.5px;color:var(--muted)}
+.runs .sidc{margin-left:4px}
+.kn .ki,.kn .kvs{display:block;font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+/* 要你做的: one list, one numbering */
+.tdg{margin:12px 0 2px;font-size:12.5px;font-weight:650;color:var(--muted);display:flex;gap:6px;align-items:baseline}
+.tdg:first-of-type{margin-top:2px}
+.tdg .c{font-family:var(--mono);font-weight:400;color:var(--soft);font-size:11px}
+.td>li{display:grid;grid-template-columns:22px 1fr;gap:1px 6px;padding:8px 0;border-top:1px solid var(--line);scroll-margin-top:16px}
+.td>li:first-child{border-top:0;padding-top:3px}
+.td .no{font-family:var(--mono);font-size:12px;color:var(--accent);padding-top:2px}
+.td .tb{min-width:0}
+.td .t{margin:0;font-weight:600;line-height:1.55}
+.td .rec,.td .why,.td .how,.td .note{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.td .use{margin:4px 0 0}
+.td .rec{color:var(--ink)}
+.td .rec .lab{color:var(--ok);font-weight:600}
+.td .opts{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.td .opts li{padding:1px 0 1px 12px;position:relative}
+.td .opts li::before{content:"";position:absolute;left:2px;top:.72em;width:4px;height:4px;border-radius:50%;background:var(--soft)}
+.td .opts b{color:var(--ink);font-weight:600}
+.dbadge{font-family:var(--mono);font-size:12px;font-weight:650;color:var(--accent);white-space:nowrap;margin-right:6px;border:1px solid var(--accent-line);border-radius:6px;padding:0 5px;vertical-align:1px}
+.dbadge.over{color:var(--bad);border-color:var(--bad)}
+.dbadge .ov{font-family:var(--font);font-weight:600;margin-left:4px}
+.td .st{font-size:11.5px;font-weight:600;border-radius:999px;padding:0 8px;white-space:nowrap;margin-left:6px;vertical-align:1px}
+.td .grp{font-size:11.5px;color:var(--soft);font-weight:400;margin-left:6px}
+.td>li.flash{outline:2px solid var(--accent-line);outline-offset:3px;border-radius:6px}
+.td>li.done .t{color:var(--muted);font-weight:500}
+.td>li.done .no{color:var(--ok)}
+.tdone,.tai{margin:10px 0 2px;font-size:13px;color:var(--muted);line-height:1.6}
+.td .parts{margin:4px 0 0;font-size:13.5px}
+.td .parts li{padding:2px 0 2px 12px;position:relative;line-height:1.5}
+.td .parts li::before{content:"";position:absolute;left:2px;top:.72em;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.td .parts .prec{display:block;font-size:12.5px;color:var(--muted)}
+.now .past.ok{color:var(--ok)}
+.tdone .it+.it::before{content:" · ";color:var(--soft)}
+.tdone b{color:var(--ok);font-weight:600;font-size:12px}
+details.tmore{margin:4px 0 2px}
+details.tmore>summary{cursor:pointer;font-size:12.5px;color:var(--soft);list-style:none;display:inline-block;padding:2px 0}
+details.tmore>summary::-webkit-details-marker{display:none}
+details.tmore>summary::before{content:"▸ "}
+details.tmore[open]>summary::before{content:"▾ "}
+/* 定了什么: the 2–3 that shape everything first */
+.dec>li.top .no{font-weight:700}
+.dec>li.top .t{font-weight:700}
+.dec>li.rest1{border-top:1px dashed var(--line)}
+.asks>li.grp .main{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--accent-soft);letter-spacing:0;font-family:var(--font);font-size:11px}
+details.olds .now2{display:block;font-size:13px;color:var(--accent);margin-top:2px}
+footer .spend{margin:0 0 6px;font-size:12px;color:var(--soft)}
+footer .spend b{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.entry{margin:10px 0 0}
+.entry .eh{font-size:12px;color:var(--soft);margin:0 0 3px}
+.entry .use{margin:0}
+.entry .ec{color:var(--soft);font-size:11.5px}
+.elist li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:2px 0}
+.elist .ehow{font-size:12px;color:var(--muted);min-width:0}
+.spend{margin:9px 0 0;font-size:12px;color:var(--soft);line-height:1.55}
+.spend b{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+nav.jump{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 14px}
+nav.jump a{font-size:12.5px;text-decoration:none;color:var(--muted);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;white-space:nowrap}
+nav.jump a:hover{color:var(--accent);border-color:var(--accent-line)}
+nav.jump b{font-family:var(--mono);font-weight:500;color:var(--soft);margin-left:4px;font-size:11px}
+nav.jump .evhint{font-size:11.5px;color:var(--soft);align-self:center;margin-left:2px}
+/* modules */
+.module{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 13px 10px;margin:0 0 14px;scroll-margin-top:16px}
+@media (min-width:600px){.module{padding:19px 20px 12px}}
+.module h2{display:flex;align-items:baseline;gap:8px;font-size:16px;margin:0 0 10px;line-height:1.4;flex-wrap:wrap}
+.module h2::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--accent);flex:none;align-self:center}
+.module h2 .n{font-family:var(--mono);font-size:11.5px;font-weight:400;color:var(--soft)}
+.module h2 .sub{font-size:12px;font-weight:400;color:var(--soft);margin-left:auto}
+.module h3{font-size:13.5px;margin:10px 0 4px;color:var(--muted);font-weight:600}
+ol,ul{margin:0;padding:0;list-style:none}
+/* chips: purpose label + value; a path keeps its file name, the middle folders fold */
+.use{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 0;align-items:center}
+.chip{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;max-width:100%;font-size:12px;line-height:1.5;border:1px solid var(--line);background:var(--surface2);border-radius:7px;padding:2px 8px;color:var(--ink);text-decoration:none;min-width:0;text-align:left}
+.chip .cl{font-family:var(--font);font-weight:600;font-size:12px;white-space:nowrap}
+.chip .v{font-family:var(--mono);font-size:11.5px;color:var(--muted);min-width:0;overflow-wrap:anywhere;word-break:break-all}
+.chip.url .v::before{content:"↗ ";color:var(--accent)}
+.chip.path .v::before{content:"⧉ ";color:var(--soft);flex:none}
+.chip .pv{display:inline-flex;max-width:100%;min-width:0;word-break:normal}
+.chip .pv .ph{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .pv .ph.long{min-width:2.6em}
+.chip .pv .pt{flex:0 0 auto;max-width:100%;overflow-wrap:anywhere;word-break:break-all}
+.chip.cmd .v::before{content:"› ";color:var(--accent);font-weight:700}
+.chip:hover{border-color:var(--accent-line)}
+.chip.done{border-color:var(--ok)}
+.chip.local .v::after{content:var(--local-label);font-family:var(--font);font-size:10.5px;color:var(--soft)}
+.chip.dead{border-style:dashed;opacity:.8}
+.chip .deadm{font-family:var(--font);font-size:11px;color:var(--bad);font-weight:600}
+.dref{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--accent);border-bottom:1px dotted var(--accent-line);white-space:nowrap}
+.refs{color:var(--soft);font-size:12.5px;white-space:nowrap}
+details.small{margin:6px 0 2px}
+details.small>summary,details.decfold>summary,details.olds>summary,details.foot>summary{cursor:pointer;font-size:12.5px;color:var(--soft);list-style:none;display:inline-block;padding:2px 0}
+details.small>summary::-webkit-details-marker,details.decfold>summary::-webkit-details-marker,details.olds>summary::-webkit-details-marker,details.foot>summary::-webkit-details-marker{display:none}
+details.small>summary::before,details.decfold>summary::before,details.olds>summary::before,details.foot>summary::before{content:"▸ "}
+details[open].small>summary::before,details[open].decfold>summary::before,details[open].olds>summary::before,details[open].foot>summary::before{content:"▾ "}
+details.small ul{font-size:13.5px;color:var(--muted);margin:3px 0 0}
+details.small li{padding:2px 0}
+.st-ok{color:var(--ok);background:var(--ok-soft)}
+.st-plan{color:var(--warn);background:var(--warn-soft)}
+.st-todo{color:var(--bad);background:var(--bad-soft)}
+.st-na{color:var(--soft);background:var(--surface2)}
+/* 你问 → 结果 */
+.asks>li{padding:10px 0 9px;border-top:1px solid var(--line);scroll-margin-top:16px}
+.asks>li:first-child{border-top:0;padding-top:2px}
+.asks .q{margin:0 0 2px;color:var(--muted);font-size:13.5px}
+.asks .q .qt{color:var(--ink);font-weight:600}
+.asks .r{margin:0}
+.asks .r .to{color:var(--accent);font-weight:600;margin-right:3px}
+.pts{margin:4px 0 0;font-size:14px}
+.pts li{padding:2px 0 2px 14px;position:relative;line-height:1.55}
+.pts li::before{content:"";position:absolute;left:3px;top:.78em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.asks>li.grp{padding:12px 0 4px;border-top:0;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--accent)}
+.asks>li.grp:first-child{padding-top:0}
+.asks>li.grp+li{border-top:0}
+.asks>li.oldbox{padding:6px 0 4px}
+details.olds ol>li{padding:7px 0;border-top:1px dashed var(--line)}
+details.olds .q .qt{color:var(--muted);font-weight:500}
+details.olds .r{color:var(--muted);font-size:13.5px}
+details.more{margin:6px 0 0}
+details.more>summary{cursor:pointer;font-size:12px;color:var(--soft);list-style:none;display:inline-block;padding:1px 0}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▸ ";color:var(--soft)}
+details.more[open]>summary::before{content:"▾ "}
+details.more>summary:hover{color:var(--accent)}
+.mbody{margin:6px 0 2px;padding:10px 12px;background:var(--surface2);border-radius:10px;font-size:13.5px}
+.mbody .facts li{padding:2px 0 2px 12px;position:relative}
+.mbody .facts li::before{content:"";position:absolute;left:0;top:.75em;width:4px;height:4px;border-radius:50%;background:var(--soft)}
+.mat{margin:8px 0 0}
+.mat h4{font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 3px}
+.mat .ml li{padding:2px 0;font-size:13px}
+.mat .ml a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.mat .ml a:hover{color:var(--accent)}
+.mat .host{font-family:var(--mono);font-size:11px;color:var(--soft);margin-left:5px}
+.mat .ctx{display:block;font-size:12px;color:var(--soft)}
+.mat details>summary{cursor:pointer;font-size:12px;color:var(--soft);margin:8px 0 2px}
+.tbl{overflow-x:auto;margin:4px 0 8px;-webkit-overflow-scrolling:touch}
+.tbl table{border-collapse:collapse;font-size:12px;min-width:100%}
+.tbl th,.tbl td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+.tbl th{background:var(--card);font-weight:600}
+.tbl caption{caption-side:top;text-align:left;font-size:12px;color:var(--muted);padding:0 0 3px}
+/* figures: data only, drawn here in CSS (no iframes, so nothing to load in the panel) */
+.fig{margin:10px 0 4px;padding:10px 11px 9px;border:1px solid var(--line);border-radius:11px;background:var(--surface2)}
+.fig .ft{margin:0 0 7px;font-size:13px;font-weight:650;line-height:1.45}
+.fig .fu{font-weight:400;color:var(--soft);font-size:11.5px;margin-left:4px}
+.br{display:grid;grid-template-columns:minmax(0,34%) 1fr auto;gap:2px 8px;align-items:center;padding:3px 0;font-size:12.5px}
+.br .bl{min-width:0;color:var(--muted);line-height:1.35}
+.bt{display:block;height:9px;border-radius:5px;background:var(--bar2);overflow:hidden;min-width:0}
+.bt i{display:block;height:100%;border-radius:5px;background:var(--bar);opacity:.78}
+.br.last .bt i,.st2.last .bt i{opacity:1}
+.br .bv{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.br .bn,.st2 .sn{grid-column:1/-1;font-size:11.5px;color:var(--soft);line-height:1.4}
+.steps{counter-reset:s}
+.st2{display:grid;grid-template-columns:auto 1fr;gap:1px 9px;padding:4px 0;position:relative}
+.st2+.st2{border-top:1px dashed var(--line)}
+.st2 .sv{font-family:var(--mono);font-weight:700;font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st2.old .sv{color:var(--muted);font-weight:500}
+.st2 .sl{font-size:12.5px;color:var(--muted);min-width:0;align-self:center}
+.st2 .bt{grid-column:1/-1;height:7px}
+.ftbl{overflow-x:auto}
+.ftbl table{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.45}
+.ftbl th,.ftbl td{padding:5px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:normal;word-break:normal;min-width:4.6em}
+.ftbl thead th{border-top:0;font-weight:650;color:var(--ink)}
+.ftbl tbody th{font-weight:600;color:var(--muted);white-space:nowrap}
+@media (max-width:560px){
+  .ftbl.wide table,.ftbl.wide tbody,.ftbl.wide tr,.ftbl.wide th,.ftbl.wide td{display:block;width:auto;min-width:0}
+  .ftbl.wide thead{display:none}
+  .ftbl.wide tr{padding:5px 0;border-top:1px solid var(--line)}
+  .ftbl.wide tr:first-child{border-top:0}
+  .ftbl.wide tbody th{border:0;padding:0 0 2px;white-space:normal;color:var(--ink)}
+  .ftbl.wide td{border:0;padding:1px 0 1px 10px;overflow-wrap:anywhere}
+  .ftbl.wide td::before{content:attr(data-c) "：";color:var(--soft);font-size:11.5px}
+html[lang="en"] .ftbl.wide td::before{content:attr(data-c) ": "}
+}
+.tl .trow{padding:4px 0;font-size:12.5px}
+.tl .th{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
+.tl .tlab{font-weight:600;min-width:0}
+.tl .tdate{font-family:var(--mono);font-size:11.5px;color:var(--soft)}
+.tl .tval{font-family:var(--mono);font-size:12px;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl .ttrack{position:relative;display:block;height:9px;border-radius:5px;background:var(--bar2);margin-top:3px}
+.tl .ttrack i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--bar);opacity:.85;min-width:4px}
+.tl .taxis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--soft);margin-top:5px}
+.tl .tnote{display:block;font-size:11.5px;color:var(--soft)}
+/* 决定台账 */
+.dec>li{display:grid;grid-template-columns:24px 1fr;gap:1px 6px;padding:9px 0;border-top:1px solid var(--line);scroll-margin-top:16px}
+.dec>li:first-child{border-top:0;padding-top:2px}
+.dec .no{font-family:var(--mono);font-size:13px;color:var(--accent);padding-top:1px}
+.dec .t{font-weight:600}
+.dec .why,.dec .drop,.dec .by{grid-column:2;font-size:13.5px;color:var(--muted)}
+.dec li.flash,.asks li.flash,.fig.flash{outline:2px solid var(--accent-line);outline-offset:3px;border-radius:6px}
+.dec.small>li{padding:7px 0}
+.dec.small .t{font-weight:500}
+.dec.small li.old .t{color:var(--muted)}
+.dec.small li.old .t s{text-decoration-color:var(--soft)}
+.dec .by{color:var(--accent)}
+details.decfold{margin:6px 0 2px}
+/* 产出清单 */
+.outs>li{padding:7px 0;border-top:1px solid var(--line)}
+.outs>li:first-child{border-top:0;padding-top:2px}
+.outs .how{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.outs .use{margin:0}
+.cap{margin:-4px 0 6px;font-size:12px;color:var(--soft)}
+/* original turn, expanded in place */
+.orig{margin:6px 0 4px;padding:10px 12px;border:1px solid var(--line);background:var(--surface2);border-radius:9px;font-size:13px;color:var(--muted);max-height:46vh;overflow:auto}
+.orig .who{font-size:11.5px;color:var(--accent);margin:0 0 4px;font-family:var(--mono)}
+.orig .u{margin:0 0 8px;color:var(--ink);white-space:pre-wrap}
+.orig .f{margin:0 0 8px;padding:6px 8px;border:1px dashed var(--line);border-radius:6px;white-space:pre-wrap}
+.orig .a{white-space:normal}
+.orig .a p{margin:0 0 .6em}.orig .a ul,.orig .a ol{padding-left:1.2em;margin:0 0 .6em;list-style:disc}
+.orig .a pre{white-space:pre-wrap;font-size:12px}
+.orig .a table{display:block;overflow-x:auto;font-size:12px;border-collapse:collapse}
+.orig .a td,.orig .a th{border:1px solid var(--line);padding:2px 6px}
+.orig .plain{white-space:pre-wrap}
+footer{margin:18px 2px 0;font-size:12px;color:var(--soft);line-height:1.7}
+footer a{color:var(--soft)}
+footer code{font-family:var(--mono);font-size:11.5px;overflow-wrap:anywhere}
+details.foot .fb{margin:4px 0 0;padding:8px 10px;background:var(--surface2);border-radius:8px}
+/* 目录: button + bottom sheet (the server's shim stands down when the page has its own #fab) */
+#fab{position:fixed;right:14px;bottom:44px;z-index:6;font:12.5px var(--font);color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;box-shadow:0 2px 10px rgba(0,0,0,.08);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s}
+#fab.on{opacity:1;visibility:visible;pointer-events:auto}
+#mask{position:fixed;inset:0;z-index:30;background:rgba(10,12,16,.3)}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:72vh;overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.16);padding:6px 0 16px;max-width:720px;margin:0 auto}
+#sheet .sh{padding:9px 20px 4px;font-size:12px;color:var(--soft)}
+#sheet a{display:block;padding:9px 20px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.4}
+#sheet a.sub{padding-left:36px;font-size:13.5px;color:var(--muted)}
+#sheet a b{font-family:var(--mono);font-weight:400;color:var(--soft);font-size:11.5px;margin-left:5px}
+#sheet a:hover,#sheet a:focus-visible{background:var(--accent-soft);outline:0}
+#sheet a.cur{color:var(--accent)}
+#sheet a.cur::after{content:var(--reading-label);font-size:11.5px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--page);font-size:12.5px;padding:5px 12px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast.on{opacity:.92}
+
+/* 对话走向: a tree read top to bottom (conversation → topics side by side → lines branching out of a step), on an 8px
+   grid. Colour marks meaning only: the main topic's lines are dark, other topics grey, open branches amber, now red. */
+#s-asks,#ft-sheet{--soft:#6f737b}
+:root[data-theme=dark] #s-asks,:root[data-theme=dark] #ft-sheet{--soft:#90959d}
+.fl-open{margin:0 0 12px;padding:9px 12px 10px;border-radius:10px;background:var(--surface2);container-type:inline-size}
+.fl-oh{margin:0 0 7px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;line-height:1.45}
+.fl-all{margin-left:auto;font-size:12px;color:var(--ft-open-ink);padding:0 2px}
+.fl-ol.one{flex-wrap:nowrap;overflow:hidden}
+.fl-ol.one .fl-chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-ol.one .fl-chip:nth-child(n+5){display:none}
+@container (max-width:480px){.fl-ol.one .fl-chip:nth-child(n+3){display:none}}
+.fl-ok{font-size:13.5px;font-weight:600;color:var(--ink)}
+.fl-ok b{font-weight:600;color:var(--ft-open-ink);font-variant-numeric:tabular-nums}
+.fl-os{font-size:12px;color:var(--ft-meta)}
+.fl-ol{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fl-ol:last-child{margin-bottom:0}
+.fl-ot{font-size:12px;color:var(--muted);margin-right:2px}
+.fl-ot::after{content:var(--colon)}
+.fl-chip{font-size:12px;line-height:20px;padding:1px 10px;border:1px solid var(--ft-cardline);border-radius:999px;background:var(--ft-card);color:var(--ft-open-ink);text-align:left}
+.fl-chip:hover,.fl-chip:focus-visible{border-color:var(--ft-open-line)}
+.fl-ct{font-family:var(--mono);font-size:11px;color:var(--ft-meta);margin-left:5px}
+.fl-plus{font-size:12px;color:var(--ft-open-ink);padding:1px 4px;text-decoration:underline;text-decoration-color:var(--ft-open-line);text-underline-offset:3px}
+.ft-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:12px}
+.ft-bar button{height:28px;padding:0 10px;border:1px solid var(--ft-ctl);border-radius:6px;background:var(--card);color:var(--ink);font-size:12px;line-height:26px;white-space:nowrap}
+.ft-bar button:hover{border-color:var(--soft)}
+.ft-bar .dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--accent);vertical-align:1px}
+.ft-bar button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.ft-seg{display:inline-flex}
+.ft-seg button{border-radius:0;min-width:30px;padding:0 8px}
+.ft-seg button+button{margin-left:-1px}
+.ft-seg button:first-child{border-radius:6px 0 0 6px}
+.ft-seg button:last-child{border-radius:0 6px 6px 0}
+.ft-seg .ft-pct{min-width:50px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ft-box{position:relative}
+.ft-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--ft-ground);cursor:grab;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;outline:0}
+.ft-wrap:focus-visible{border-color:var(--ink)}
+.ft-wrap.drag{cursor:grabbing}
+.ft-sz{position:relative}
+.ft-cv{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-select:none}
+.ft-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.ft-band{fill:var(--ft-band)}
+.ft-ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ft-ln.m{stroke:var(--ft-main);stroke-width:1.5}
+.ft-ln.s{stroke:var(--ft-side);stroke-width:1.25}
+.ft-ln.tk{stroke-width:1}
+.ft-ln.gap{stroke-dasharray:0 5;stroke-width:2}
+.ft-ln.o{stroke:var(--ft-open-twig);stroke-width:1;stroke-dasharray:2.5 2.5;stroke-linecap:butt;opacity:.6}
+.ft-dot{stroke:var(--ft-ground);stroke-width:2}
+.ft-dot.m{fill:var(--ft-main)}
+.ft-dot.s{fill:var(--ft-side)}
+.ft-dot.now{fill:var(--accent)}
+.ft-pulse{fill:none;stroke:var(--accent);stroke-width:1.5;transform-box:fill-box;transform-origin:center;opacity:0;animation:ftp 2.4s ease-out 3}
+@keyframes ftp{0%{transform:scale(1);opacity:.75}70%,100%{transform:scale(2.8);opacity:0}}
+.ft-root{position:absolute;height:32px;padding:0 14px;border:1px solid var(--ft-root-line);border-radius:999px;background:var(--ft-root);color:var(--ft-root-ink);font-size:14px;font-weight:600;line-height:30px;white-space:nowrap}
+.ft-root .s{margin-left:8px;font-size:11px;font-weight:400;opacity:.72}
+.ft-tp{position:absolute;width:112px;height:56px;padding:7px 10px;border:1px solid var(--ft-cardline);border-radius:8px;background:var(--ft-card);text-align:left;color:var(--ink)}
+.ft-tp .t{display:block;font-size:16.5px;font-weight:600;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-tp .s{display:block;margin-top:3px;font-size:11px;line-height:16px;color:var(--ft-meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-tp .s b{font-weight:400;color:var(--ft-open-ink)}
+.ft-tp.m{border:1.5px solid var(--ft-topic-line);padding:6.5px 9.5px}
+.ft-tp.wide{width:144px}
+.ft-tp.m .t{font-size:18px}
+.ft-stk{position:absolute;width:112px;height:56px;border:1px solid var(--ft-cardline);border-radius:8px;background:var(--ft-card)}
+.ft-tp:hover{border-color:var(--soft)}
+.ft-tp.m:hover{border-color:var(--ft-topic-line)}
+.ft-lh{position:absolute;width:100px;height:20px;font-size:13px;font-weight:600;line-height:20px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-lh.s{color:var(--muted)}
+.ft-lh .c{margin-left:5px;font-size:11px;font-weight:400;color:var(--ft-meta);font-variant-numeric:tabular-nums}
+.ft-n{position:absolute;width:100px;height:44px;display:flex;flex-direction:column;justify-content:center;padding:0 7px;border:1px solid var(--ft-cardline);border-radius:8px;background:var(--ft-card);font-size:12.5px;line-height:16px;text-align:left;color:var(--ink)}
+.ft-n.s{color:var(--muted)}
+.ft-n .t{display:block;max-height:32px;overflow:hidden;overflow-wrap:anywhere}
+.ft-n .w{white-space:nowrap}
+.ft-n .tn{margin-left:4px;font-family:var(--mono);font-size:11px;color:var(--ft-meta);white-space:nowrap}
+.ft-n:hover{border-color:var(--soft)}
+.ft-n.sel{border:2px solid var(--ft-main);padding:0 6px}
+.ft-n.nw{border:1.5px solid var(--accent);padding:0 6.5px}
+.ft-n.nw.sel{border-color:var(--accent)}
+.ft-n .nwt{display:block;margin:0 0 2px;font-size:11px;font-weight:600;line-height:14px;color:var(--accent)}
+.ft-leaf{position:absolute;max-width:96px;padding:2px 8px;border:1px dashed var(--ft-open-line);border-radius:10px;background:none;color:var(--ft-open-ink);font-size:11px;line-height:14px;
+  text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance}
+.ft-leaf .w{white-space:nowrap}
+.ft-leaf .mc{margin-left:4px;color:var(--ft-meta);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ft-leaf:hover,.ft-leaf.sel{border-style:solid;background:var(--ft-open-bg)}
+.ft-n:focus-visible,.ft-tp:focus-visible,.ft-leaf:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ft-now{margin-left:auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ft-now .nl{color:var(--muted)}
+.ft-now.off{border-color:var(--accent);color:var(--accent);font-weight:600}
+.ft-now.off .nl{color:var(--accent);font-weight:400}
+.ft-nav[hidden]{display:none}
+.fl-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 2px;font-size:12px;color:var(--ft-meta)}
+.fl-key .k-hint{margin-left:auto}
+.fl-key i{display:inline-block;width:16px;height:0;margin-right:6px;vertical-align:4px;border-top:1.75px solid var(--ft-main)}
+.fl-key i.k-s{border-top:1.5px solid var(--ft-side)}
+.fl-key i.k-g{border-top:2.25px dotted var(--ft-main)}
+.fl-key i.k-o{width:20px;height:10px;vertical-align:-1px;border:1px dashed var(--ft-open-line);border-radius:999px;background:var(--ft-open-bg)}
+.fl-key i.k-n{width:9px;height:9px;vertical-align:-1px;border:0;border-radius:50%;background:var(--accent)}
+@media (prefers-reduced-motion:reduce){.ft-pulse{animation:none;opacity:0}}
+.ft-ds{display:none}
+#ft-sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(720px,100vw);max-height:58vh;overflow:auto;z-index:40;background:var(--card);
+  border:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.14);padding:10px 14px 16px;font-size:13.5px}
+#ft-sheet[hidden]{display:none}
+.ft-sh{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}
+.ft-sh .t{font-weight:600;font-size:16px}
+.ft-sh .x{margin-left:auto;font-size:13px;color:var(--soft);padding:0 4px}
+.ft-sh .x:hover{color:var(--accent)}
+.ft-tag{font-size:11px;font-weight:400;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;white-space:nowrap}
+.ft-out{margin:0 0 6px;color:var(--ink);font-size:14.5px;font-weight:500}
+.ft-out::before{content:"→ ";color:var(--soft)}
+.fl-a+.fl-a{margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}
+.fl-a .q{margin:0 0 2px;color:var(--muted);font-size:13px}
+.fl-a .q .qt{color:var(--ink)}
+.fl-a .r{margin:0}
+.fl-a .r .to{color:var(--soft);margin-right:3px}
+#ft-sheet .pts li::before{background:var(--soft)}
+#ft-sheet .dref{color:var(--ink);border-bottom-color:var(--soft)}
+.fl-a.old .r{color:var(--muted)}
+.fl-a .now2{display:block;font-size:13px;color:var(--accent);margin-top:2px}
+.fl-dl{list-style:none;margin:7px 0 0;padding:0}
+.fl-dl li{margin:0 0 3px}
+.fl-w{display:block;font-size:12.5px;color:var(--muted)}
+.fl-op{margin:7px 0 0;display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12.5px}
+.fl-ov.drop{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--soft)}
+.fl-ov.open{color:var(--warn)}
+.fl-by{font-family:var(--mono);font-size:11px;color:var(--soft);margin-left:3px;text-decoration:none}
+.fl-mg{margin:6px 0 0;font-size:12px}
+#ft-sheet .ft-x{float:right;position:sticky;top:0;margin:-2px -4px 0 8px;font-size:15px;line-height:1;color:var(--soft);padding:4px 6px;background:var(--card);border-radius:6px}
+#ft-sheet .ft-x:hover{color:var(--accent)}
+.fl-now{font-size:11px;font-weight:700;color:var(--accent);white-space:nowrap}
+.fl-sd{margin:0;font-size:13.5px;line-height:1.55}
+.fl-sib{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}
+.fl-sd .ft-tag{border-style:dashed;border-color:var(--ft-open-line);color:var(--ft-open-ink)}
+#ft-sheet .chip.say{display:flex;width:100%;align-items:center;gap:4px 8px;padding:6px 8px 6px 10px}
+#ft-sheet .chip.say .v{flex:1;font-family:var(--font);font-size:13.5px;color:var(--ink);word-break:normal;overflow-wrap:anywhere}
+#ft-sheet .chip.say .v::before{color:var(--soft);font-weight:400}
+#ft-sheet .chip.say .cp{flex:none;height:26px;padding:0 10px;border:1px solid var(--ft-ctl);border-radius:6px;background:var(--card);font-size:12px;line-height:24px;color:var(--ink)}
+.fl-sd p{margin:0 0 4px}
+.fl-sd p:last-child{margin-bottom:0}
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<button id="fab" type="button" aria-haspopup="dialog" aria-controls="sheet" tabindex="-1" data-toc-button>目录</button>
+<div id="mask" hidden></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="目录" hidden></div>
+<div id="ft-sheet" role="dialog" aria-label="这一步的结果" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script id="alt-data" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('alt-data').textContent);
+const I18N={
+  zh:{
+    pageTitle:'交接简报',toc:'目录',resultsSheet:'这一步的结果',close:'关上',local:' · 本机',copyPath:'点一下复制完整路径',
+    copy:'点一下复制',sayToAI:'对 AI 说：',usable:'能用：',unit:'单位：',asap:'尽快',links:'链接',tables:'表',files:'文件',
+    researchSources:'调研来源',raw:'原样',fromSubtask:'子任务查到的',more:'细节',original:'原文',noOriginal:'原文暂时读不到（服务没开？）',
+    youAsk:'你问：',laterChanged:'后来改成：',in:'在',decided:'定了',why:'为什么',cost:'代价',dropped:'放弃了',toDo:'要你做',seeDecision:'见决定',seeTodo:'见要你做',
+    options:'AI 当时给的选项',saidAlso:'这一步里你还说过',offer:'AI 当时提过',unspokenBranch:'没聊的分支',thisStep:'这一步还有',
+    doAfter:'办完可以对 AI 说',decideAfter:'定了可以对 AI 说',copyAndPaste:'点一下复制，粘贴给 AI',copied:'已复制：',copyFailed:'复制失败，请手动选中',
+    now:'现在',when:'什么时候',where:'去哪看',youToDo:'你要做',toDoNav:'要你做',toDoCount:'要你做的共 {n} 件',background:'后台还在跑',backgroundNote:'不用你管，回来查一眼就行',
+    moreBackground:'还有 {n} 个后台任务',nowCanCheck:'现在可以查了',overdue:'已过期，先确认',howCheck:'怎么查',
+    handoff:'交接简报',organizedThrough:'整理到第 {n} 轮',conversationThrough:'（对话已到第 {n} 轮）',copySession:'复制完整 session ID（在 Copilot 里接着这段对话用）',
+    keyNumbers:'关键数字',compare:'对比：',seeFigure:'怎么变到这个数，见图',formerly:'曾',asOf:'截至',readyToUse:'马上能用',
+    fileGenerated:'文件在 {when} 生成时都在',nav:'跳转',navHint:'每条后的 #n 是原文轮次，点开看原话',toDoSection:'要你做的',
+    bookedLegend:'已预订 = 订好了；已决定 = 定了还没订',doneCount:'办好 {done}/{total}',moreSecondary:'还有 {n} 件次要的：{items}{etc}',
+    aiOwes:'等 AI 办',decisionsSection:'定了什么',decisionsSub:'只收你定的',topDecisionOne:' · 第 1 条最要紧',topDecisions:' · 前 {n} 条最要紧',
+    moreDecisions:'其余 {n} 条决定',processDecisions:'过程性决定 {n} 条',supersededDecisions:'已被取代 {n} 条',
+    outputsSection:'产出清单',outputsNav:'产出',outputsSub:'点链接打开 · 点路径复制完整路径',entryMore:'页首“马上能用”里另有 {n} 个 · ',filesGeneratedAt:'文件在 {when} 生成时都在',
+    asksSection:'你问 → 结果',asksSub:'▸ 展开看细节和原链接',supersededQuestions:'后来被取代的 {n} 个问题',part:'PART {n}',mainLine:'主线',
+    flowSection:'对话走向',flowSub:'{n} 个话题 · 点一步看结果',openBranches:'还没聊的分支',openBranchesHint:'点一个，跳到提出它的那一步',
+    all:'全部 ▾',collapse:'收起 ▴',zoomAndLocate:'缩放和定位',zoomOut:'缩小',resetSize:'回到原大小',zoomIn:'放大',fitWidth:'适应宽度',
+    jumpNow:'跳到现在这一步',treeAria:'对话走向图：滚轮缩放，拖动平移，加号减号缩放',mainTopic:'主线话题',otherTopics:'其他话题',
+    gap:'隔了别的又接上',unspoken:'没聊的分支',nowMark:'现在',zoomHint:'滚轮缩放 · 拖动平移',earlyTopics:'个早先话题',leftColumns:'左边还有 {n} 列',
+    steps:'步',topicMain:'主线',expandTopic:'点一下展开这个话题',collapseTopic:'点一下收起这个话题',topicSteps:'{n} 步',unspokenCount:'没聊 {n}',
+    conversationRoot:'这段对话',relatedNumbers:'相关数字',turnOriginal:'展开第 {n} 轮原文',formQuestion:'表单问：',yourAnswer:'你答：',
+    whoUser:'你问',whoAgent:'子会话回报（不是你说的）',whoSubagent:'子任务提示（AI 写的）',footerOrganized:'整理到第 {n} 轮。',
+    footerTurnHint:'每条后面的 <b>#n</b> 点开就是那一轮原文；每个“你问”展开后列出那几轮出现过的全部链接、表格和文件',
+    materialsTotal:'共 {items}',materialsLink:'个链接',materialsTable:'张表',materialsFile:'个文件',materialsResearch:'个调研来源',
+    spend:'这段对话的 AI 花费：',spendAt:'本对话累计，截至 {at}；不含它另开的 session，也不含整理本页的花费',
+    spendDetails:'整理本页的花费和重新生成',generated:'生成：',buildCost:'整理这一版花了 {n} credits（累计 {total}），和上面的对话花费分开算。',
+    regenerate:'重新生成：',reading:' · 正在读',backBottom:'回到底部',sectionRead:'正在读：',closed:'已关闭',
+    enum:{
+      todo:{'拍板':'拍板','答复':'答复','确认':'确认','去办':'去办'},
+      status:{'已预订':'已预订','已付款':'已付款','已购买':'已购买','已完成':'已完成','已决定（未预订）':'已决定（未预订）','已决定（未购买）':'已决定（未购买）','未办':'未办','待查':'待查','不需要':'不需要'},
+      group:{date:'按日期',pick:'要你拍板',do:'要你去办',check:'回来先确认'},
+      edge:{'选了选项':'选了 AI 的选项','否定纠正':'纠正上一步','换话题':'换话题','回到旧话题':'回到旧话题'},
+      option:{'没聊':'没聊','走了':'走了','放弃':'放弃'},
+      how:{'新建':'新建','修改':'修改','提到':'提到','链接':'链接','打开':'打开','发布':'发布','写入':'写入','命令':'命令'},
+      runStatus:{'在跑':'在跑','已结束':'已结束','不确定':'不确定'},
+      runKind:{session:'另开的 session',automation:'定时任务'}
+    }
+  },
+  en:{
+    pageTitle:'Handoff brief',toc:'Contents',resultsSheet:'Step details',close:'Close',local:' · local',copyPath:'Click to copy the full path',
+    copy:'Click to copy',sayToAI:'Say to AI: ',usable:'Use:',unit:'Unit: ',asap:'ASAP',links:'Links',tables:'Tables',files:'Files',
+    researchSources:'Research sources',raw:'raw',fromSubtask:'from a subtask',more:'details',original:'Original',noOriginal:'Original text is unavailable (is the service running?)',
+    youAsk:'You asked:',laterChanged:'Later changed to:',in:'In',decided:'Decided',why:'Why',cost:'Trade-off',dropped:'Dropped',toDo:'To do',seeDecision:'See decision',seeTodo:'See to-do',
+    options:'Options AI offered',saidAlso:'You also said in this step',offer:'AI offered',unspokenBranch:'Unpursued branch',thisStep:'This step has',
+    doAfter:'Say this to AI when done',decideAfter:'Say this to AI after choosing',copyAndPaste:'Click to copy and paste to AI',copied:'Copied: ',copyFailed:'Copy failed; select it manually',
+    now:'Now',when:'When',where:'Where to look',youToDo:'Next task',toDoNav:'To do',toDoCount:'{n} task{s}',background:'Running in the background',backgroundNote:'Nothing for you to do; check back later',
+    moreBackground:'{n} more background task{s}',nowCanCheck:'Ready to check now',overdue:'overdue — check first',howCheck:'How to check',
+    handoff:'Handoff brief',organizedThrough:'organized through turn {n}',conversationThrough:'(conversation is at turn {n})',copySession:'Copy the full session ID (to continue in Copilot)',
+    keyNumbers:'Key numbers',compare:'Compared with: ',seeFigure:'See the figure for how this changed',formerly:'Formerly',asOf:'As of',readyToUse:'Ready to use',
+    fileGenerated:'Files present when generated at {when}',nav:'Jump to',navHint:'Each #n is the source turn; click to read it',toDoSection:'To do',
+    bookedLegend:'Booked = placed; Decided = chosen but not booked',doneCount:'Done {done}/{total}',moreSecondary:'{n} secondary task{s}: {items}{etc}',
+    aiOwes:'AI still owes',decisionsSection:'Decisions',decisionsSub:'Only choices you made',topDecisionOne:' · first is most important',topDecisions:' · top {n} matter most',
+    moreDecisions:'{n} other decision{s}',processDecisions:'{n} process decision{s}',supersededDecisions:'{n} superseded decision{s}',
+    outputsSection:'Outputs',outputsNav:'Outputs',outputsSub:'Open links · click paths to copy',entryMore:'{n} more in “Ready to use” · ',filesGeneratedAt:'Files present when generated at {when}',
+    asksSection:'You asked → Result',asksSub:'▸ Expand for details and source links',supersededQuestions:'{n} superseded question{s}',part:'PART {n}',mainLine:'main',
+    flowSection:'Conversation flow',flowSub:'{n} topic{s} · click a step for its result',openBranches:'Unpursued branches',openBranchesHint:'Click one to jump to where it was offered',
+    all:'All ▾',collapse:'Collapse ▴',zoomAndLocate:'Zoom and navigate',zoomOut:'Zoom out',resetSize:'Reset size',zoomIn:'Zoom in',fitWidth:'Fit width',
+    jumpNow:'Jump to now',treeAria:'Conversation flow chart: scroll to zoom, drag to pan, plus and minus to zoom',mainTopic:'Main topic',otherTopics:'Other topics',
+    gap:'Returned after another thread',unspoken:'Unpursued branch',nowMark:'Now',zoomHint:'Scroll to zoom · drag to pan',earlyTopics:'earlier topic{s}',leftColumns:'{n} column{s} to the left',
+    steps:'step{s}',topicMain:'main',expandTopic:'Click to expand this topic',collapseTopic:'Click to collapse this topic',topicSteps:'{n} step{s}',unspokenCount:'{n} unpursued',
+    conversationRoot:'This conversation',relatedNumbers:'Related numbers',turnOriginal:'Expand source turn {n}',formQuestion:'Form question: ',yourAnswer:'Your answer: ',
+    whoUser:'You',whoAgent:'Sub-session report (not your words)',whoSubagent:'Subtask prompt (written for another AI)',footerOrganized:'Organized through turn {n}.',
+    footerTurnHint:'Each <b>#n</b> opens that source turn; expanding a question lists every link, table, and file from its turns',
+    materialsTotal:'{items}',materialsLink:'link{s}',materialsTable:'table{s}',materialsFile:'file{s}',materialsResearch:'research source{s}',
+    spend:'AI spend for this conversation: ',spendAt:'conversation total as of {at}; excludes other sessions and this page build',
+    spendDetails:'Build cost and regeneration',generated:'Generated: ',buildCost:'This build used {n} credits ({total} cumulative), separate from the conversation spend.',
+    regenerate:'Regenerate: ',reading:' · reading',backBottom:'Back to bottom',sectionRead:'Reading: ',closed:'Closed',
+    enum:{
+      todo:{'拍板':'Choose','答复':'Reply','确认':'Confirm','去办':'Do it'},
+      status:{'已预订':'Booked','已付款':'Paid','已购买':'Purchased','已完成':'Done','已决定（未预订）':'Decided (not booked)','已决定（未购买）':'Decided (not purchased)','未办':'Not done','待查':'Check','不需要':'Not needed'},
+      group:{date:'By date',pick:'Choose',do:'Do it',check:'Check first'},
+      edge:{'选了选项':'Chose an AI option','否定纠正':'Corrected the previous step','换话题':'Changed the topic','回到旧话题':'Returned to an earlier topic'},
+      option:{'没聊':'Not discussed','走了':'Chosen','放弃':'Dropped'},
+      how:{'新建':'Created','修改':'Edited','提到':'Mentioned','链接':'Linked','打开':'Opened','发布':'Published','写入':'Written','命令':'Command'},
+      runStatus:{'在跑':'Running','已结束':'Finished','不确定':'Unclear'},
+      runKind:{session:'another session',automation:'scheduled task'}
+    }
+  }
+};
+const LANG=D.lang==='en'?'en':'zh',I=I18N[LANG];
+const t=(key,vars={})=>{
+  let s=key.split('.').reduce((x,k)=>x&&x[k],I);
+  if(typeof s!=='string')s=key;
+  for(const [k,v] of Object.entries(vars))s=s.replaceAll('{'+k+'}',String(v));
+  return s;
+};
+const plural=n=>LANG==='en'?(Number(n)===1?'':'s'):'';
+const enumLabel=(kind,value)=>((I.enum&&I.enum[kind]&&I.enum[kind][value])||String(value??''));
+const howLabels=a=>(a||[]).map(x=>enumLabel('how',x)).join(LANG==='en'?'; ':'、');
+document.documentElement.lang=LANG==='en'?'en':'zh-CN';
+// punctuation that differs by language: (x) vs （x）, "x" vs 「x」, ": " vs "："
+const paren=x=>LANG==='en'?` (${x})`:`（${x}）`,quoted=x=>LANG==='en'?`“${x}”`:`「${x}」`,COLON=LANG==='en'?': ':'：';
+document.title=t('pageTitle');
+document.documentElement.style.setProperty('--local-label',JSON.stringify(t('local')));
+document.documentElement.style.setProperty('--reading-label',JSON.stringify(t('reading')));
+document.documentElement.style.setProperty('--colon',JSON.stringify(LANG==='en'?': ':'：'));
+document.getElementById('fab').textContent=t('toc');
+document.getElementById('sheet').setAttribute('aria-label',t('toc'));
+document.getElementById('ft-sheet').setAttribute('aria-label',t('resultsSheet'));
+let P=D.page;const sid=D.sid;
+const qs=new URLSearchParams(location.search);
+const mq=matchMedia('(prefers-color-scheme: dark)');
+const theme=()=>qs.get('theme')||(mq.matches?'dark':'light');
+document.documentElement.dataset.theme=theme();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let decLab={},todoLab={};
+// "[D3]" (or a run "[D4][D5]") at the end of a sentence points at decisions; "[P2]" / "[T1]" / "[K1.2]" points at
+// the to-do list. Each is clickable.
+const withRefs=s=>esc(s).replace(/(?:\s?\[(?:D\d+|P\d+|T\d+|K\d+(?:\.\d+)?)\]){1,6}/g,run=>{const ids=run.match(/[DPTK][\d.]+/g);
+  const d=ids.filter(id=>id[0]==='D'&&decLab[id]),todoNos=[...new Set(ids.filter(id=>id[0]!=='D'&&todoLab[id]).map(id=>todoLab[id]))];
+  return (d.length?` <span class="refs">${t('seeDecision')}${LANG==='en'?' ':''}${d.map(id=>`<a class="dref" href="#dec-${esc(id)}" data-dref="${esc(id)}">${decLab[id]}</a>`).join('')}</span>`:'')
+    +(todoNos.length?` <span class="refs">${t('seeTodo')} ${todoNos.map(n=>`<a class="dref" href="#todo-${n}" data-tref="${n}">${n}</a>`).join(LANG==='en'?', ':'、')}</span>`:'')});
+function ev(turns,key){
+  const turnNums=[...new Set(turns||[])].filter(Boolean).sort((a,b)=>a-b);
+  if(!turnNums.length)return'';
+  const show=turnNums.length>3?[turnNums[0],turnNums[turnNums.length-1]]:turnNums;
+  return show.map(n=>`<button type="button" class="ev" data-turn="${n}" data-key="${esc(key)}-${n}" aria-expanded="false" title="${t('turnOriginal',{n})}">#${n}</button>`).join('');
+}
+function shortUrl(u){
+  let s=String(u).replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/$/,'');
+  return s.length>46?s.slice(0,32)+'…'+s.slice(-12):s;
+}
+// keep the parent folder + file name whole; only the folders before them may fold into "…" (CSS ellipsis), and only
+// when the line is too narrow
+function pathParts(p,dir){
+  const s=String(p)+(dir?'/':''),i=s.lastIndexOf('/',s.length-2),j=i>0?s.lastIndexOf('/',i-1):-1,cut=j>0?j+1:(i>0?i+1:0);
+  return [s.slice(0,cut),s.slice(cut)];
+}
+function chip(u,lab){
+  if(!u)return'';
+  const L=esc(lab||u.label||'');
+  const head=L?`<b class="cl">${L}</b>`:'';
+  if(u.kind==='url'){
+    const show=shortUrl(u.v);
+    return `<a class="chip url${u.local?' local':''}" href="${esc(u.v)}" target="_blank" rel="noopener" data-kind="url" data-v="${esc(u.v)}" title="${esc(u.v)}"${u.local?` data-alive="${esc(u.v)}"`:''}>${head}<span class="v">${esc(show)}</span></a>`;
+  }
+  if(u.kind==='path'){const [ph,pt]=pathParts(u.v,u.dir);return `<button type="button" class="chip path" data-kind="path" data-v="${esc(u.v)}" data-copy="${esc(u.v)}" title="${esc(u.v)}${LANG==='en'?' ('+t('copyPath')+')':'（'+t('copyPath')+'）'}">${head}<span class="v pv"><span class="ph${ph.length>12?' long':''}">${esc(ph)}</span><span class="pt">${esc(pt)}</span></span></button>`}
+  const phrase=!/[\/\-_.a-z]/i.test(u.v);
+  return `<button type="button" class="chip cmd" data-kind="cmd" data-v="${esc(u.v)}" data-copy="${esc(u.v)}" title="${t('copy')}">${head}<span class="v">${esc(phrase?t('sayToAI')+u.v:u.v)}</span></button>`;
+}
+const uses=(a,lab=t('usable'))=>a&&a.length?`<p class="use">${lab?`<span class="lab">${lab}</span>`:''}${a.map(u=>chip(u)).join(' ')}</p>`:'';
+const UNIT_PRE=/^(US\$|\$|¥|￥|€|£)$/;
+function fmt(v,unit){
+  const n=Number(v);if(!isFinite(n))return esc(v);
+  const s=Math.abs(n)>=1000?n.toLocaleString('en-US',{maximumFractionDigits:2}):String(+n.toFixed(3));
+  return UNIT_PRE.test(unit||'')?unit+s:(unit?`${s} ${unit}`:s);
+}
+const WD=LANG==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['日','一','二','三','四','五','六'];
+const MON=LANG==='en'?['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:[];
+const dOf=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+function dLabel(a,b){
+  if(a==='ASAP')return t('asap');
+  const x=dOf(a),y=dOf(b||a);
+  if(LANG==='en'){
+    if(!b||b===a)return `${MON[x.getMonth()+1]} ${x.getDate()} (${WD[x.getDay()]})`;
+    return x.getMonth()===y.getMonth()?`${MON[x.getMonth()+1]} ${x.getDate()}–${y.getDate()}`:`${MON[x.getMonth()+1]} ${x.getDate()}–${MON[y.getMonth()+1]} ${y.getDate()}`;
+  }
+  const wd=`周${WD[x.getDay()]}`;
+  if(!b||b===a)return `${x.getMonth()+1}/${x.getDate()} ${wd}`;
+  return x.getMonth()===y.getMonth()?`${x.getMonth()+1}/${x.getDate()}–${y.getDate()}`:`${x.getMonth()+1}/${x.getDate()}–${y.getMonth()+1}/${y.getDate()}`;
+}
+
+/* ---------- figures: bars / steps / timeline, from numbers the conversation actually said ---------- */
+function figHTML(g){
+  const rows=g.rows||[],u=g.unit||'',max=Math.max(...rows.map(r=>Math.abs(+r.value)||0),1);
+  const pct=v=>Math.max(2,Math.round(Math.abs(+v)/max*1000)/10);
+  let body='';
+  if(g.type==='bars'){
+    body=rows.map((r,i)=>`<div class="br${i===rows.length-1?' last':''}"><span class="bl">${esc(r.label)}</span><span class="bt"><i style="width:${pct(r.value)}%"></i></span><span class="bv">${fmt(r.value,u)}</span>${r.note?`<span class="bn">${esc(r.note)}</span>`:''}</div>`).join('');
+  }else if(g.type==='steps'){
+    body=`<div class="steps">${rows.map((r,i)=>`<div class="st2${i===rows.length-1?' last':' old'}"><span class="sv">${i?'→ ':''}${fmt(r.value,u)}</span><span class="sl">${esc(r.label)}</span><span class="bt"><i style="width:${pct(r.value)}%"></i></span>${r.note?`<span class="sn">${esc(r.note)}</span>`:''}</div>`).join('')}</div>`;
+  }else if(g.type==='table'){
+    const cols=g.cols||[];
+    body=`<div class="ftbl${cols.length>=3?' wide':''}"><table><thead><tr><th></th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th>${esc(r.label)}</th>${(r.cells||[]).map((c,i)=>`<td data-c="${esc(cols[i]||'')}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }else{
+    const t0=Math.min(...rows.map(r=>+dOf(r.start))),t1=Math.max(...rows.map(r=>+dOf(r.end||r.start)))+864e5,span=Math.max(t1-t0,864e5);
+    const days=r=>Math.round((+dOf(r.end||r.start)-+dOf(r.start))/864e5)+1;
+    const a0=new Date(t0),a1=new Date(t1-864e5);
+    body=`<div class="tl">${rows.map(r=>{const l=(+dOf(r.start)-t0)/span*100,w=Math.max(1.2,days(r)*864e5/span*100);
+      return `<div class="trow"><div class="th"><span class="tlab">${esc(r.label)}</span><span class="tdate">${dLabel(r.start,r.end).replace(/ 周.$/,'')}</span><span class="tval">${fmt(r.value,u)}</span></div><span class="ttrack"><i style="left:${l.toFixed(2)}%;width:${Math.min(w,100-l).toFixed(2)}%"></i></span>${r.note?`<span class="tnote">${esc(r.note)}</span>`:''}</div>`}).join('')}
+      <div class="taxis"><span>${a0.getFullYear()}/${a0.getMonth()+1}/${a0.getDate()}</span><span>${a1.getFullYear()}/${a1.getMonth()+1}/${a1.getDate()}</span></div></div>`;
+  }
+  return `<figure class="fig" id="fig-${esc(g.id||g.title)}" data-f="fig" data-k="g-${esc(g.id||g.title)}"><p class="ft">${esc(g.title)}${u&&!['timeline','table'].includes(g.type)?`<span class="fu">${t('unit')}${esc(u)}</span>`:''}</p>${body}</figure>`;
+}
+
+/* ---------- folded detail per ask: extra facts and every link / table / file of those turns ---------- */
+function tableHTML(t){
+  const head=`<tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>`;
+  const rows=t.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  return `<div class="tbl"><table>${t.title?`<caption>${esc(t.title.slice(0,80))} · #${t.turn}</caption>`:''}<thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+}
+function linkLi(l){
+  return `<li><a class="ext" href="${esc(l.url)}" target="_blank" rel="noopener"${l.local?` data-alive="${esc(l.url)}"`:''}>${esc(l.title||shortUrl(l.url))}</a><span class="host">${esc(l.host||'')}${l.local?t('local'):''}</span>${ev(l.turns,'l')}${l.context?`<span class="ctx">${esc(l.context)}</span>`:''}</li>`;
+}
+function moreHTML(a){
+  const m=(D.mats||{})[a.id]||{links:[],research:[],tables:[],files:[]};
+  const cnt=[(a.more||[]).length?`${t('more')} ${a.more.length}`:'',m.links.length?`${t('links')} ${m.links.length}`:'',m.tables.length?`${t('tables')} ${m.tables.length}`:'',m.files.length?`${t('files')} ${m.files.length}`:'',m.research.length?`${t('researchSources')} ${m.research.length}`:''].filter(Boolean);
+  if(!cnt.length)return'';
+  return `<details class="more" data-aid="${esc(a.id)}"><summary>${cnt.join(' · ')}</summary><div class="mbody" data-lazy="1"></div></details>`;
+}
+function fillMore(det){
+  const a=[...(P.asks||[])].find(x=>x.id===det.dataset.aid);if(!a)return;
+  const m=(D.mats||{})[a.id]||{links:[],research:[],tables:[],files:[]};
+  let h='';
+  if((a.more||[]).length)h+=`<ul class="facts">${a.more.map(x=>`<li>${esc(x.t)}${ev(x.turns,a.id+'m')}</li>`).join('')}</ul>`;
+  const mat=[];
+  if(m.links.length)mat.push(`<h4>${t('links')} ${m.links.length}</h4><ul class="ml">${m.links.map(linkLi).join('')}</ul>`);
+  if(m.files.length)mat.push(`<h4>${t('files')} ${m.files.length}</h4><ul class="ml">${m.files.map(f=>`<li>${chip({kind:'path',v:f.display,dir:f.is_dir})}<span class="host">${esc(howLabels(f.how))}</span>${ev(f.turns,'f')}</li>`).join('')}</ul>`);
+  if(m.tables.length)mat.push(`<h4>${t('tables')} ${m.tables.length}${paren(t('raw'))}</h4>${m.tables.map(tableHTML).join('')}`);
+  if(m.research.length)mat.push(`<details><summary>${t('researchSources')} ${m.research.length}${paren(t('fromSubtask'))}</summary><ul class="ml">${m.research.map(linkLi).join('')}</ul></details>`);
+  if(mat.length)h+=`<div class="mat">${mat.join('')}</div>`;
+  const body=det.querySelector('.mbody');body.innerHTML=h;body.removeAttribute('data-lazy');checkAlive(body);
+}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.more')&&d.open&&d.querySelector('.mbody[data-lazy]'))fillMore(d)},true);
+
+
+/* ---------- 对话走向: the conversation as a tree read top to bottom ----------
+   root (the conversation) → topics side by side → in each topic, lines (one aspect each) that branch out of the step
+   they grew from, one column per line, steps down the column in time order. Rails run down the left of each column;
+   a dashed stretch means other steps came in between (you came back to it later). Options the AI offered that nobody
+   took hang below the step as dashed leaves. Coordinates are computed here; the step details are in the page (hidden)
+   and open in a sheet at the bottom. The canvas is a window onto the tree: the wheel (or a pinch) over it zooms around
+   the pointer, a drag pans it, the page scrolls everywhere else. */
+const FT={COL:128,PAD:12,BOXW:100,BOXH:44,NOWH:60,TOPW:112,TOPWW:144,TOPH:56,RAIL:7,BX:18,BANDX:12,BANDW:112,LEAFX:8,GAPY:16,HEAD:24,ROOTY:12,ROOTH:32,BUSY:64,TOPY:84,U:4,CR:8,ZMIN:.25,ZMAX:2,LATCH:350};
+const FT_SEG=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter(LANG==='en'?'en':'zh',{granularity:'word'}):null;
+function ftWords(s){return FT_SEG?[...FT_SEG.segment(String(s))].map(x=>`<span class="w">${esc(x.segment)}</span>`).join(''):esc(s)}   // a label breaks between words, never inside one
+function ftLeaves(n){   // under a step: its most pressing open branch, up to two lines, "+N" for the rest (all of them in its sheet)
+  const op=(n.options||[]).filter(o=>o.status==='没聊').sort((a,b)=>(a.prio??2)-(b.prio??2));
+  if(!op.length)return {o:null,more:0,two:false,h:0};
+  let w=0;for(const ch of String(op[0].text))w+=ch.charCodeAt(0)<256?.56:1;
+  const more=op.length-1,two=w*11+(more?20:0)>76;
+  return {o:op[0],more,two,h:4+(two?34:20)};
+}
+function ftLabel(label,turn){   // a step's label: one line if it fits; else two, broken at the best phrase boundary, #n kept on the last line
+  const segs=FT_SEG?[...FT_SEG.segment(String(label))].map(x=>x.segment):[...String(label)];
+  const wOf=t=>{let w=0;for(const ch of t)w+=ch.charCodeAt(0)<256?.56:1;return w*12.5};
+  const tn=`<span class="tn">#${turn}</span>`,tw=(String(turn).length+1)*6.7+4,inner=82,all=segs.join('');
+  if(wOf(all)+tw<=inner)return `<span class="w">${esc(all)}${tn}</span>`;
+  let best=null;
+  for(let b=1;b<segs.length;b++){const a=segs.slice(0,b).join(''),z=segs.slice(b).join(''),l1=wOf(a),l2=wOf(z)+tw;if(l1>inner||l2>inner)continue;
+    const sc=Math.max(l1,l2)+Math.abs(l1-l2)*.25-(/[，、：；,;:]$/.test(a)?30:0);if(!best||sc<best.sc)best={sc,a,z}}
+  return best?`<span class="w">${esc(best.a)}</span><wbr><span class="w">${esc(best.z)}${tn}</span>`:ftWords(all)+tn;
+}
+const topicOpen=new Set(),topicShut=new Set();   // what you unfolded / folded survives the live re-render
+let FX=null,ftZoom=1,ftSel=null,ftFit=false,ftLeft=0,ftTop=0,ftFirst=true;
+function flowCtx(){
+  const F=P.flow,decAll=[...(P.decisions||[]),...(P.decisions_more||[]),...(P.decisions_minor||[]),...(P.decisions_old||[])];
+  return {F,byN:Object.fromEntries(F.nodes.map(n=>[n.id,n])),byA:Object.fromEntries((P.asks||[]).map((a,i)=>[a.id,[a,i]])),
+    decBy:Object.fromEntries(decAll.map(d=>[d.id,d])),opt:Object.fromEntries(F.nodes.flatMap(n=>(n.options||[]).map(o=>[o.id,[o,n]])))};
+}
+function askBody(a,i,at){
+  const figs=(a.figs||[]).map(figHTML).join('');
+  const pts=(a.points||[]).length?`<ul class="pts">${a.points.map(p=>`<li>${withRefs(p)}</li>`).join('')}</ul>`:'';
+  return `<p class="q"><span class="lab">${t('youAsk')}</span><span class="qt">${esc(a.ask)}</span>${a.ask_turn===at?'':ev([a.ask_turn],'q'+i)}</p><p class="r"><span class="to">→</span>${withRefs(a.result)}${ev((a.turns||[]).filter(n=>n!==a.ask_turn),'r'+i)}${a.superseded&&a.now?`<span class="now2">→ ${t('laterChanged')}${LANG==='en'?' ':''}${esc(a.now)}</span>`:''}</p>${pts}${figs}${uses(a.use,'')}${moreHTML(a)}`;
+}
+const isFolded=t=>(t.fold&&!topicOpen.has(t.id))||topicShut.has(t.id);
+function nodeDetail(n,c){
+  const topic=c.F.topics[n.topic]||{},l=c.F.lines[n.line]||{};
+  const tag=I.enum.edge[n.edge]?`<span class="ft-tag">${enumLabel('edge',n.edge)}</span>`:'';
+  let h=`<p class="ft-sh"><span class="t">${esc(n.label)}</span>${tag}${ev([n.turn],'n'+n.id)}${n.id===c.F.now?`<span class="fl-now">${t('nowMark')}</span>`:''}</p>`
+    +`<p class="ft-out">${esc(n.out)}</p><p class="fl-mg"><span class="lab">${t('in')}</span>${esc(topic.name||'')}${l.name&&l.name!==topic.name?' · '+esc(l.name):''}</p>`;
+  const near=a=>{const L=new Set(String(n.label));let k=0;for(const ch of String(a.ask))if(L.has(ch))k++;return k};
+  const asks=(n.asks||[]).map(id=>c.byA[id]).filter(Boolean).sort((x,y)=>near(y[0])-near(x[0]));
+  for(const x of asks)h+=`<div class="fl-a${x[0].superseded?' old':''}">${askBody(x[0],x[1],n.turn)}</div>`;
+  const decs=(n.decs||[]).map(id=>c.decBy[id]).filter(Boolean);
+  if(decs.length)h+=`<ul class="fl-dl">${decs.map(d=>`<li><span class="lab">${t('decided')}${d.no?' '+esc(d.no):''}</span>${esc(d.text)}${d.why?`<span class="fl-w">${t('why')}${COLON}${esc(d.why)}</span>`:''}${d.dropped?`<span class="fl-w">${t('dropped')}：${esc(d.dropped)}</span>`:''}</li>`).join('')}</ul>`;
+  if((n.todos||[]).length)h+=`<p class="fl-mg"><span class="lab">${t('toDo')}</span>${n.todos.map(k=>`<a class="dref" href="#todo-${k}" data-tref="${k}">${k}</a>`).join(LANG==='en'?', ':'、')}</p>`;
+  const opts=n.options||[];
+  if(opts.length)h+=`<p class="fl-op"><span class="lab">${t('options')}</span>${opts.map(o=>`<span class="fl-ov ${o.status==='走了'?'go':o.status==='放弃'?'drop':'open'}">${o.status==='走了'?'✓':o.status==='放弃'?'✗':'○'} ${esc(o.text)}${o.by&&c.byN[o.by]?`<a href="#" class="fl-by" data-ft-go="${esc(o.by)}">#${c.byN[o.by].turn}</a>`:''}</span>`).join('')}</p>`;
+  if((n.merged||[]).length)h+=`<p class="fl-mg"><span class="lab">${t('saidAlso')}</span>${ev(n.merged,'m'+n.id)}</p>`;
+  return h;
+}
+function stubPanel(o){
+  const say=LANG==='en'?`Return to #${o.turn}, where you mentioned “${o.text}”, and continue there`:`回到 #${o.turn} 你提过的「${o.text}」，接着聊这个`;
+  const host=(FX&&FX.opt[o.id]||[])[1],sib=host?(host.options||[]).filter(x=>x.status==='没聊'&&x.id!==o.id):[];
+  const others=sib.length?`<p class="fl-sib"><span class="lab">${t('thisStep')} ${sib.length}${LANG==='en'?' unpursued branch'+plural(sib.length):' 个没聊'}</span>${sib.map(x=>`<button type="button" class="fl-chip" data-ft-opt="${esc(x.id)}">${esc(x.text)}</button>`).join('')}</p>`:'';
+  return `<div class="fl-sd" data-sd="${esc(o.id)}"><p class="ft-sh"><span class="t">${esc(o.text)}</span><span class="ft-tag">${t('unspokenBranch')}</span></p><p><span class="lab">${t('offer')}</span>${quoted(esc(o.quote))}${ev([o.turn],'o'+o.id)}</p>${o.todo?`<p>${LANG==='en'?'This is also in ':'这件事也在'}<a class="dref" href="#todo-${o.todo}" data-tref="${o.todo}">${LANG==='en'?'to-do #'+o.todo:'要你做的第 '+o.todo+' 件'}</a>${LANG==='en'?'.':'里。'}</p>`:''}<p class="use"><button type="button" class="chip cmd say" data-kind="cmd" data-v="${esc(say)}" data-copy="${esc(say)}" title="${t('copyAndPaste')}"><b class="cl">${LANG==='en'?'Say this to AI':'可以对 AI 说'}</b><span class="v">${esc(say)}</span><span class="cp">${LANG==='en'?'Copy':'复制'}</span></button></p>${others}</div>`;
+}
+function treeLayout(c){
+  // Columns are packed: a line takes the nearest column right of the one it forks from that is free all the way down
+  // (with a gap above and below), and its fork bar may not cross another column where that column is in use. A
+  // line's children: the later fork first (it goes nearer, so the earlier one's bar passes above it), the lines of
+  // one fork in time order (they share its bar). Topics side by side; the conversation sits above the main topic.
+  // All on an 8px grid: a step is 40 high, its open leaves add 24/48/64, 16 between blocks, a line's title 24.
+  const F=c.F,L=F.lines,T=F.topics,pos={},kids={},occ={};
+  const bh=id=>id===F.now?FT.NOWH:FT.BOXH,hOf=id=>bh(id)+ftLeaves(c.byN[id]).h;
+  for(const l of Object.values(L))if(l.from)(kids[l.from]||(kids[l.from]=[])).push(l.id);
+  const kidsOf=lid=>{const r=[];L[lid].nodes.forEach((id,k)=>(kids[id]||[]).forEach(x=>r.push([k,L[x].first,x])));return r.sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(x=>x[2])};
+  const busy=(col,y0,y1,skip)=>(occ[col]||[]).some(o=>o[0]<y1&&y0<o[1]&&(skip==null||o[2]!==skip));
+  const take=(col,y0,y1,tag)=>(occ[col]||(occ[col]=[])).push([y0,y1,tag]);
+  const SEP=FT.GAPY*2;
+  let bottom=0,maxc=0;
+  const extent=(lid,y0,head)=>{let y=y0+(head?FT.HEAD:0);for(const id of L[lid].nodes)y+=hOf(id)+FT.GAPY;return y};
+  function at(lid,col,y0,head,tag){
+    take(col,y0-FT.GAPY,extent(lid,y0,head),tag);maxc=Math.max(maxc,col);
+    let y=y0+(head?FT.HEAD:0);pos['L:'+lid]={col,y:y0,head};
+    for(const id of L[lid].nodes){const h=hOf(id);pos[id]={col,y,h,bh:bh(id),m:y+bh(id)/2};y+=h+FT.GAPY;bottom=Math.max(bottom,y)}
+    for(const k of kidsOf(lid)){const f=pos[L[k].from];fork(k,col,f.m,f.y+f.h+FT.GAPY,L[k].from)}
+  }
+  function fork(lid,pc,yb,y0,tag){   // yb: the row the branch runs along (the middle of the step it leaves); y0: the line's title
+    const end=extent(lid,y0,true);
+    let col=pc+1;
+    for(;;col++){
+      if(busy(col,yb-FT.GAPY,end+SEP))continue;
+      let k=pc+1;for(;k<col;k++)if(busy(k,yb-4,yb+4,tag))break;
+      if(k===col)break;
+    }
+    for(let k=pc+1;k<col;k++)take(k,yb-4,yb+4,tag);
+    pos['B:'+lid]=yb;
+    at(lid,col,y0,true,tag);
+  }
+  let col=0;
+  for(const tid of F.order){
+    const t=T[tid],c0=col;pos['T:'+tid]={col:c0,y:FT.TOPY,h:FT.TOPH,m:FT.TOPY+FT.TOPH/2};bottom=Math.max(bottom,FT.TOPY+FT.TOPH+FT.GAPY);maxc=Math.max(maxc,c0);
+    if(!isFolded(t)){
+      const roots=t.lines.filter(lid=>!L[lid].from).sort((a,b)=>L[a].first-L[b].first),multi=t.lines.length>1,y0=FT.TOPY+FT.TOPH+FT.GAPY;
+      if(roots.length===1)at(roots[0],c0,y0,multi,'T'+tid);
+      else roots.forEach((lid,i)=>i?fork(lid,c0,FT.TOPY+FT.TOPH/2,y0,'T'+tid):at(lid,c0,y0,true,'T'+tid));
+    }
+    col=maxc+1;
+  }
+  const m=F.main&&pos['T:'+F.main];
+  pos.root={col:m?m.col:0,y:FT.ROOTY,h:FT.ROOTH,m:FT.ROOTY+FT.ROOTH/2};
+  return {pos,cols:col,W:col*FT.COL+8,H:bottom+FT.U};
+}
+function flowHTML(){
+  const c=FX=flowCtx(),F=c.F;
+  const open=F.open||[];
+  const chip=o=>`<button type="button" class="fl-chip" data-ft-opt="${esc(o.id)}">${esc(o.text)}<span class="fl-ct">#${o.turn}</span></button>`;
+  let top=open.filter(o=>(o.prio??2)<=1).sort((a,b)=>(a.prio??2)-(b.prio??2)||b.turn-a.turn).slice(0,6);
+  if(!top.length)top=open.slice(0,4);
+  const rest=open.filter(o=>!top.includes(o)),byT=[];
+  for(const o of rest){let g=byT.find(g=>g.t===o.topic);if(!g)byT.push(g={t:o.topic,os:[]});g.os.push(o)}
+  const openH=open.length?`<div class="fl-open"><p class="fl-oh"><span class="fl-ok">${t('openBranches')} <b>${open.length}</b>${LANG==='en'?' branch'+plural(open.length):' 个'}</span><span class="fl-os">${t('openBranchesHint')}</span><button type="button" class="fl-all" data-fl-all aria-expanded="false">${t('all')}</button></p><p class="fl-ol one">${top.map(chip).join('')}</p>${rest.length?`<div id="fl-rest" hidden>${byT.map(g=>`<p class="fl-ol"><span class="fl-ot">${esc((F.topics[g.t]||{}).name||'')}</span>${g.os.map(chip).join('')}</p>`).join('')}</div>`:''}</div>`:'';
+  const nT=F.order.length;
+  const bar=`<div class="ft-bar" role="toolbar" aria-label="${t('zoomAndLocate')}"><span class="ft-seg"><button type="button" data-ft-zoom="-" aria-label="${t('zoomOut')}">−</button><button type="button" class="ft-pct" data-ft-zoom="1" title="${t('resetSize')}">100%</button><button type="button" data-ft-zoom="+" aria-label="${t('zoomIn')}">＋</button></span><button type="button" data-ft-zoom="fit" aria-pressed="false">${t('fitWidth')}</button><button type="button" class="ft-nav" data-ft-tab="early" hidden></button>${F.now?`<button type="button" class="ft-now" data-ft-zoom="now" title="${t('jumpNow')}"><i class="dot" aria-hidden="true"></i>${t('now')}<span class="nl"> · ${esc(c.byN[F.now]?.label||'')}</span><span class="arr"></span></button>`:''}</div>`;
+  const key=`<p class="fl-key" aria-hidden="true"><span><i></i>${t('mainTopic')}</span>${nT>1?`<span><i class="k-s"></i>${t('otherTopics')}</span>`:''}<span><i class="k-g"></i>${t('gap')}</span>${open.length?`<span><i class="k-o"></i>${t('unspoken')}</span>`:''}${F.now?`<span><i class="k-n"></i>${t('nowMark')}</span>`:''}<span class="k-hint">${t('zoomHint')}</span></p>`;
+  // every step's details, in the page (the snapshot reads them); the one you open moves into the sheet
+  const ds=F.nodes.map(n=>`<div class="ft-d" id="fd-${esc(n.id)}" data-f="pt" data-k="n-${esc(n.id)}" hidden>${nodeDetail(n,c)}</div>`).join('');
+  return `<section class="module" id="s-asks" data-k="asks"><h2 data-f="title">${t('flowSection')}<span class="n">${F.nodes.length}</span><span class="sub">${t('flowSub',{n:nT,s:plural(nT)})}</span></h2>${openH}${bar}<div class="ft-box"><div class="ft-wrap" tabindex="0" aria-label="${t('treeAria')}"><div class="ft-sz"><div class="ft-cv"></div></div></div></div>${key}<div class="ft-ds">${ds}</div></section>`;
+}
+function ftPath(x0,y0,yb,x1,y1){   // down from (x0,y0) to yb, along it, down into (x1,y1); the corners rounded
+  if(Math.abs(x1-x0)<.5)return `M${x0} ${y0}V${y1}`;
+  const s=x1>x0?1:-1,r=Math.max(0,Math.min(FT.CR,Math.abs(x1-x0)/2,yb-y0,y1-yb));
+  return `M${x0} ${y0}V${yb-r}Q${x0} ${yb} ${x0+s*r} ${yb}H${x1-s*r}Q${x1} ${yb} ${x1} ${yb+r}V${y1}`;
+}
+function ftWrap(){return document.querySelector('#page .ft-wrap')}
+function drawTree(){
+  const wrap=ftWrap();if(!wrap||!FX)return;
+  const c=FX,F=c.F,L=F.lines,T=F.topics,lay=treeLayout(c),pos=lay.pos,H=lay.H;
+  const X=col=>FT.PAD+col*FT.COL,R=col=>X(col)+FT.RAIL,BL=col=>X(col)+FT.BX,TL=col=>X(col)+FT.BANDX;
+  const span={};for(const l of Object.values(L)){const pl=pos['L:'+l.id];if(pl)span[l.topic]=Math.max(span[l.topic]||0,pl.col)}
+  const wide=tid=>{const t=T[tid];return !!t&&t.main&&!isFolded(t)&&t.lines.filter(lid=>!L[lid].from).length===1&&(span[tid]??0)>pos['T:'+tid].col};
+  const turn=(sx,ys,x,y1)=>{const r=Math.max(0,Math.min(FT.CR,(x-sx)/2,y1-ys));return `M${sx} ${ys}H${x-r}Q${x} ${ys} ${x} ${ys+r}V${y1}`};   // out of a box's right side, down a column
+  const main=tid=>!!(T[tid]||{}).main;
+  const bands=[],lines=[],dots=[],els=[];
+  const ln=(d,cls)=>lines.push(`<path class="ft-ln ${cls}" d="${d}"/>`);
+  const dot=(x,y,cls)=>dots.push(`<circle class="ft-dot ${cls}" cx="${x}" cy="${y}" r="${cls==='m'?3.25:2.75}"/>`);
+  // the conversation, and the bus down to the topics side by side (the main topic's line last, on top)
+  const r0=pos.root,rx=R(r0.col);
+  els.push(`<div class="ft-root" style="left:${TL(r0.col)}px;top:${r0.y}px">${t('conversationRoot')}<span class="s">${F.nodes.length} ${t('steps',{s:plural(F.nodes.length)})} · ${esc(((D.span||[])[0]||'').slice(0,5))} → ${esc(((D.span||[])[1]||'').slice(0,5))}</span></div>`);
+  for(const tid of [...F.order].sort((a,b)=>main(a)-main(b))){
+    const topic=T[tid],p=pos['T:'+tid],x=R(p.col),cls=main(tid)?'m':'s',fold=isFolded(topic);
+    ln(ftPath(rx,r0.m,FT.BUSY,x,p.m),cls);ln(`M${x} ${p.m}H${TL(p.col)}`,cls+' tk');dot(x,p.m,cls);
+    const sub=fold?`▸ ${topic.n} ${t('steps',{s:plural(topic.n)})}${topic.open?` · <b>${t('unspokenCount',{n:topic.open})}</b>`:''}`:`${topic.n} ${t('steps',{s:plural(topic.n)})}${topic.main?' · '+t('topicMain'):''}`;
+    if(fold)els.push(`<div class="ft-stk" style="left:${TL(p.col)+3}px;top:${p.y+3}px"></div>`);   // a folded topic: a stack of cards
+    els.push(`<button type="button" class="ft-tp ${cls}${fold?' fold':''}${wide(tid)?' wide':''}" id="tp-${esc(tid)}" data-ft-topic="${esc(tid)}" aria-expanded="${!fold}" style="left:${TL(p.col)}px;top:${p.y}px" title="${fold?t('expandTopic'):(topic.main?esc(topic.name):t('collapseTopic'))}"><span class="t">${esc(topic.name)}</span><span class="s">${sub}</span></button>`);
+  }
+  ln(`M${rx} ${r0.m}H${TL(r0.col)}`,'m tk');dot(rx,r0.m,'m');
+  // lines: a band down the column, the curve from the step it grew from (or from the topic), the rail, steps, leaves
+  for(const [lid,l] of Object.entries(L)){
+    const pl=pos['L:'+lid];if(!pl)continue;
+    const cls=main(l.topic)?'m':'s',x=R(pl.col),first=pos[l.nodes[0]],last=pos[l.nodes[l.nodes.length-1]];
+    const by0=(pl.head?pl.y:first.y)-6,by1=last.y+last.h+6;
+    bands.push(`<rect class="ft-band" x="${TL(pl.col)}" y="${by0}" width="${FT.BANDW}" height="${by1-by0}" rx="10"/>`);
+    if(l.from&&pos[l.from])ln(turn(BL(pos[l.from].col)+FT.BOXW,pos[l.from].m,x,first.m),cls);
+    else{const tp=pos['T:'+l.topic];ln(pos['B:'+lid]!=null?turn(TL(tp.col)+FT.TOPW,tp.m,x,first.m):`M${x} ${tp.m}V${first.m}`,cls)}   // (a topic with more than one first line is never wide)
+    if(pl.head)els.push(`<div class="ft-lh ${cls}" style="left:${BL(pl.col)}px;top:${pl.y}px" title="${esc(l.name)}">${esc(l.name)}<span class="c">${l.nodes.length}</span></div>`);
+    l.nodes.forEach((id,k)=>{
+      const n=c.byN[id],p=pos[id],now=id===F.now;
+      if(k)ln(`M${x} ${pos[l.nodes[k-1]].m}V${p.m}`,cls+(n.gap?' gap':''));
+      ln(`M${x} ${p.m}H${BL(p.col)}`,cls+' tk');
+      if(now)dots.push(`<circle class="ft-pulse" cx="${x}" cy="${p.m}" r="4.5"/><circle class="ft-dot now" cx="${x}" cy="${p.m}" r="4.5"/>`);else dot(x,p.m,cls);
+      els.push(`<button type="button" class="ft-n ${cls}${now?' nw':''}${ftSel===id?' sel':''}" data-ft-node="${esc(id)}" style="left:${BL(p.col)}px;top:${p.y}px;height:${p.bh}px" title="${esc(n.label)} → ${esc(n.out)}">${now?`<span class="nwt">${t('nowMark')}</span>`:''}<span class="t">${ftLabel(n.label,n.turn)}</span></button>`);
+      const lv=ftLeaves(n);
+      if(!lv.o)return;
+      const tx=BL(p.col)+4,lx=BL(p.col)+FT.LEAFX,b0=p.y+p.bh,y=b0+13;
+      ln(`M${tx} ${b0}V${y-4}Q${tx} ${y} ${tx+4} ${y}H${lx}`,'o');
+      els.push(`<button type="button" class="ft-leaf" data-ft-opt="${esc(lv.o.id)}" style="left:${lx}px;top:${b0+4}px;height:${lv.two?34:20}px" title="${t('unspoken')}: ${esc(lv.o.text)} (#${lv.o.turn})${lv.more?`, ${t('thisStep')} ${lv.more} ${LANG==='en'?'more unpursued branches':'个没聊'}`:''}">${ftWords(lv.o.text)}${lv.more?`<span class="mc">+${lv.more}</span>`:''}</button>`);
+    });
+  }
+  const cv=wrap.querySelector('.ft-cv'),W=Math.max(lay.W+2*FT.PAD-8,TL(r0.col)+250);
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  cv.innerHTML=`<svg class="ft-svg" width="${W}" height="${H}" aria-hidden="true">${bands.join('')}${lines.join('')}${dots.join('')}</svg>`+els.join('');
+  for(const e of cv.querySelectorAll('.ft-leaf')){const last=e.lastElementChild;   // whole words don't fit in two lines: let them break anywhere
+    if(last&&last.getBoundingClientRect().bottom>e.getBoundingClientRect().bottom+.5){const mc=e.querySelector('.mc');e.textContent=[...e.querySelectorAll('.w')].map(x=>x.textContent).join('');if(mc)e.appendChild(mc)}}
+  FX.W=W;FX.H=H;
+  ftApply();
+}
+function ftApply(){   // the zoom: scale the canvas, size what scrolls, set the window's height (fixed while you zoom)
+  const w=ftWrap();if(!w||!FX||!FX.W)return;
+  const cv=w.querySelector('.ft-cv'),sz=w.querySelector('.ft-sz');
+  if(ftFit)ftZoom=Math.max(FT.ZMIN,Math.min(1,(w.clientWidth-2)/FX.W));
+  cv.style.transform=`scale(${ftZoom})`;
+  sz.style.width=Math.ceil(FX.W*ftZoom)+'px';sz.style.height=Math.ceil(FX.H*ftZoom)+'px';
+  const cap=Math.round(Math.max(320,Math.min(600,innerHeight*.64)));
+  w.style.height=Math.min(cap,Math.ceil(FX.H*(ftFit?ftZoom:1))+2)+'px';
+  const pct=document.querySelector('#page [data-ft-zoom="1"]');if(pct)pct.textContent=Math.round(ftZoom*100)+'%';
+  const fb=document.querySelector('#page [data-ft-zoom="fit"]');if(fb)fb.setAttribute('aria-pressed',String(ftFit));
+  ftEdges();
+}
+function ftZoomAt(z,px,py){   // zoom, keeping the point of the tree under (px,py) of the window where it is
+  const w=ftWrap();if(!w||!FX)return;
+  const z0=ftZoom,z1=Math.max(FT.ZMIN,Math.min(FT.ZMAX,z));
+  if(Math.abs(z1-z0)<1e-3&&!ftFit)return;
+  if(px==null){px=w.clientWidth/2;py=w.clientHeight/2}
+  const cx=(w.scrollLeft+px)/z0,cy=(w.scrollTop+py)/z0;
+  ftFit=false;ftZoom=z1;ftApply();
+  w.scrollLeft=cx*z1-px;w.scrollTop=cy*z1-py;
+  ftLeft=w.scrollLeft;ftTop=w.scrollTop;ftEdges();
+}
+function ftEdges(){   // the bar above the window says what is off to the left, and where now is
+  const w=ftWrap();if(!w||!FX)return;
+  const z=ftZoom,W=w.clientWidth,H=w.clientHeight,nav=document.querySelector('#page .ft-nav'),nowb=document.querySelector('#page .ft-now .arr');
+  if(nav){const early=FX.F.order.filter(tid=>{const e=document.getElementById('tp-'+tid);return e&&(parseFloat(e.style.left)+e.offsetWidth)*z<w.scrollLeft+2&&!FX.F.topics[tid].main}).length;
+    const cl=early?0:new Set([...w.querySelectorAll('.ft-lh,.ft-n')].filter(e=>(parseFloat(e.style.left)+e.offsetWidth)*z<w.scrollLeft+2).map(e=>e.style.left)).size;
+    nav.hidden=ftFit||!(early||cl);nav.dataset.ftTab=early?'early':'left';if(!nav.hidden)nav.textContent=early?`◂ ${early} ${t('earlyTopics').replace('{s}',plural(early))}`:`◂ ${t('leftColumns',{n:cl,s:plural(cl)})}`}
+  const nb=FX.F.now&&w.querySelector(`.ft-n[data-ft-node="${CSS.escape(FX.F.now)}"]`);
+  if(nb&&nowb){const x=parseFloat(nb.style.left)*z-w.scrollLeft,y=parseFloat(nb.style.top)*z-w.scrollTop,bw=nb.offsetWidth*z,bhh=nb.offsetHeight*z;
+    const a=x>=W-8?'▸':x+bw<=8?'◂':y>=H-8?'▾':y+bhh<=8?'▴':'';nowb.textContent=a?' '+a:'';nowb.parentElement.classList.toggle('off',!!a)}
+}
+function ftSnap(sx){const z=ftZoom,c=Math.max(0,Math.round((sx/z-FT.PAD)/FT.COL));return c?Math.round((FT.PAD+c*FT.COL)*z):0}   // a window edge on a column's edge
+function ftFrameNow(){   // now in the window with the line it grew from; the left edge on a column's edge
+  const w=ftWrap(),b=FX&&FX.F.now&&w&&w.querySelector(`.ft-n[data-ft-node="${CSS.escape(FX.F.now)}"]`);if(!b)return;
+  const z=ftZoom,W=w.clientWidth,H=w.clientHeight,col=x=>Math.round((x-FT.PAD-FT.BX)/FT.COL),nc=col(parseFloat(b.style.left));
+  const n=FX.byN[FX.F.now],l=FX.F.lines[n.line],fb=l&&l.from&&w.querySelector(`.ft-n[data-ft-node="${CSS.escape(l.from)}"]`);
+  const fit=Math.max(1,Math.floor((W/z-8)/FT.COL)),fc=fb?col(parseFloat(fb.style.left)):nc,lc=Math.max(fc,nc-fit+1,0);
+  w.scrollLeft=Math.round((FT.PAD+lc*FT.COL)*z)-(lc?0:FT.PAD*z);
+  const y=parseFloat(b.style.top)*z,bhh=b.offsetHeight*z;
+  w.scrollTop=Math.max(0,y+bhh/2-H*.55);
+  ftLeft=w.scrollLeft;ftTop=w.scrollTop;ftEdges();
+  const r=w.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)scrollTo({top:scrollY+r.top-12,behavior:'auto'});
+}
+function ftCenter(el){   // bring a box into view inside the window, then that part of the window into view on the page
+  const w=ftWrap();if(!w||!el)return;
+  const cr=w.querySelector('.ft-cv').getBoundingClientRect(),r0=el.getBoundingClientRect(),pad=12;
+  const x=r0.left-cr.left,y=r0.top-cr.top,bw=r0.width,bhh=r0.height;
+  if(x<w.scrollLeft+pad||x+bw>w.scrollLeft+w.clientWidth-pad){const z=ftZoom,c=Math.floor((x/z-FT.PAD)/FT.COL),fit=Math.floor((w.clientWidth/z-8)/FT.COL);
+    w.scrollLeft=ftSnap((FT.PAD+Math.max(0,c-(fit>=2?1:0))*FT.COL)*z)}   // its column, with the one before it when two fit
+  if(y<w.scrollTop+pad||y+bhh>w.scrollTop+w.clientHeight*.6)w.scrollTop=Math.max(0,y-Math.min(w.clientHeight/4,96));
+  ftLeft=w.scrollLeft;ftTop=w.scrollTop;ftEdges();
+  const r=el.getBoundingClientRect();   // the sheet opens over the lower part of the screen
+  if(r.top<8||r.bottom>innerHeight*.42)scrollTo({top:scrollY+r.top-Math.min(innerHeight*.18,140),behavior:'auto'});
+}
+function ftOpen(id){   // the step's details (moved from the page into the sheet; moved back when it closes)
+  const sh=document.getElementById('ft-sheet');if(!sh||!FX)return;
+  ftClose(true);ftSel=id;
+  if(id.includes('.o')){const [o]=FX.opt[id]||[];if(!o)return;sh.innerHTML=`<button type="button" class="ft-x" data-ft-close aria-label="${t('close')}">✕</button>`+stubPanel(o)}
+  else{const d=document.getElementById('fd-'+id);if(!d)return;sh.innerHTML=`<button type="button" class="ft-x" data-ft-close aria-label="${t('close')}">✕</button>`;d.hidden=false;sh.appendChild(d)}
+  sh.hidden=false;sh.scrollTop=0;checkAlive(sh);
+  for(const b of document.querySelectorAll('#page .ft-n.sel,#page .ft-leaf.sel'))b.classList.remove('sel');
+  const isO=id.includes('.o'),nid=isO?(FX.opt[id]||[])[1]?.id:id;   // the leaf on the tree (the chips above carry the same id), else its step
+  const b=(isO&&document.querySelector(`#page .ft-leaf[data-ft-opt="${CSS.escape(id)}"]`))||document.querySelector(`#page .ft-n[data-ft-node="${CSS.escape(nid||'')}"]`);if(b)b.classList.add('sel');
+  if(b){const r=b.getBoundingClientRect(),top=innerHeight-sh.offsetHeight-12;   // keep what you opened in view above the sheet
+    if(r.bottom>top&&r.top>0)scrollBy({top:Math.min(r.bottom-top,r.top-12),behavior:'auto'})}
+}
+function ftClose(keep){
+  const sh=document.getElementById('ft-sheet');if(!sh)return;
+  const d=sh.querySelector('.ft-d');if(d){d.hidden=true;document.querySelector('#page .ft-ds')?.appendChild(d)}
+  sh.hidden=true;sh.innerHTML='';if(!keep){ftSel=null;for(const b of document.querySelectorAll('#page .ft-n.sel,#page .ft-leaf.sel'))b.classList.remove('sel')}
+}
+function ftReveal(id){   // a step or an option: unfold its topic, redraw, bring it into view, open it
+  if(!FX)return;
+  const nid=id.includes('.o')?(FX.opt[id]||[])[1]?.id:id,n=FX.byN[nid];if(!n)return;
+  const t=FX.F.topics[n.topic];if(t&&isFolded(t)){topicOpen.add(t.id);topicShut.delete(t.id);drawTree()}
+  const el=document.querySelector(`#page [data-ft-opt="${CSS.escape(id)}"].ft-leaf`)||document.querySelector(`#page .ft-n[data-ft-node="${CSS.escape(nid)}"]`);
+  ftCenter(el);ftOpen(id);
+}
+document.addEventListener('click',e=>{
+  if(!FX)return;
+  const fa=e.target.closest('[data-fl-all]');
+  if(fa){e.preventDefault();const on=fa.getAttribute('aria-expanded')!=='true',box=fa.closest('.fl-open'),m=document.getElementById('fl-rest');
+    fa.setAttribute('aria-expanded',String(on));fa.textContent=on?t('collapse'):t('all');box.querySelector('.fl-ol')?.classList.toggle('one',!on);if(m)m.hidden=!on;return}
+  if(e.target.closest('[data-ft-close]')){e.preventDefault();ftClose();return}
+  const z=e.target.closest('[data-ft-zoom]');
+  if(z){e.preventDefault();const k=z.dataset.ftZoom,w=ftWrap();
+    if(k==='now'){if(ftFit){ftFit=false;ftZoom=1;ftApply()}ftFrameNow()}
+    else if(k==='fit'){if(ftFit)ftZoomAt(1);else{ftFit=true;ftApply();if(w){w.scrollLeft=0;w.scrollTop=0}}}
+    else if(k==='1')ftZoomAt(1);
+    else ftZoomAt(ftZoom*(k==='+'?1.25:.8));
+    return}
+  const tb=e.target.closest('[data-ft-tab]');
+  if(tb){e.preventDefault();const w=ftWrap(),k=tb.dataset.ftTab;if(!w)return;
+    if(k==='early'){w.scrollLeft=0;w.scrollTop=0}else w.scrollLeft=ftSnap(w.scrollLeft-Math.max(FT.COL*ftZoom,w.clientWidth*.7));ftLeft=w.scrollLeft;ftTop=w.scrollTop;ftEdges();return}
+  const tp=e.target.closest('[data-ft-topic]');
+  if(tp){e.preventDefault();const t=FX.F.topics[tp.dataset.ftTopic];if(!t||t.main&&!isFolded(t))return;
+    if(isFolded(t)){topicOpen.add(t.id);topicShut.delete(t.id)}else{topicShut.add(t.id);topicOpen.delete(t.id)}
+    drawTree();ftCenter(document.getElementById('tp-'+t.id));return}
+  const go=e.target.closest('[data-ft-go]');
+  if(go){e.preventDefault();ftReveal(go.dataset.ftGo);return}
+  const ob=e.target.closest('[data-ft-opt]');
+  if(ob){e.preventDefault();ftReveal(ob.dataset.ftOpt);return}
+  const nb=e.target.closest('[data-ft-node]');
+  if(nb){e.preventDefault();const id=nb.dataset.ftNode;if(ftSel===id&&!document.getElementById('ft-sheet').hidden){ftClose();return}ftOpen(id);return}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('ft-sheet')?.hidden)ftClose()});
+document.addEventListener('keydown',e=>{   // with the window (or a step in it) focused: + − 0 zoom; arrows scroll it natively
+  const w=e.target.closest&&e.target.closest('#page .ft-wrap');if(!w||e.altKey||e.ctrlKey||e.metaKey)return;
+  const k=e.key==='+'||e.key==='='?1.25:e.key==='-'||e.key==='_'?.8:e.key==='0'?0:null;if(k==null)return;
+  e.preventDefault();ftZoomAt(k?ftZoom*k:1);
+});
+// The wheel over the window zooms around the pointer; a pinch (ctrl + wheel in Chromium and Firefox, gesture events
+// in Safari and the panel) too. A scroll of the page that runs onto the window keeps scrolling the page until it
+// pauses; a sideways swipe pans the window.
+let ftPageWheel=0,ftZoomWheel=0,ftGesture=null,ftPtr=null,ftNoClick=0;
+document.addEventListener('wheel',e=>{
+  const w=e.target.closest&&e.target.closest('#page .ft-wrap'),t=performance.now();
+  if(!w||!FX){ftPageWheel=t;return}
+  if(ftGesture){e.preventDefault();return}
+  const pinch=e.ctrlKey||e.metaKey,px=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+  const page=()=>{e.preventDefault();ftPageWheel=t;scrollBy({top:px,behavior:'auto'})};   // the window would take the scroll otherwise
+  if(!pinch){
+    if(t-ftPageWheel<FT.LATCH&&t-ftZoomWheel>FT.LATCH)return page();
+    if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  }
+  let dy=e.deltaY;
+  if(e.deltaMode===1)dy*=33;else if(e.deltaMode===2)dy*=w.clientHeight;
+  else if(!pinch&&e.wheelDeltaY&&e.wheelDeltaY%120===0)dy=-e.wheelDeltaY/120*100;   // a mouse wheel's notch, however few pixels the browser reports
+  if(!pinch&&dy&&(dy>0?ftZoom<=FT.ZMIN+1e-3:ftZoom>=FT.ZMAX-1e-3))return page();   // past the zoom limit: on with the page
+  e.preventDefault();ftZoomWheel=t;
+  const r=w.getBoundingClientRect();
+  ftZoomAt(ftZoom*Math.pow(2,Math.max(-1,Math.min(1,-dy*(pinch?.01:.002)))),e.clientX-r.left-w.clientLeft,e.clientY-r.top-w.clientTop);
+},{passive:false});
+document.addEventListener('gesturestart',e=>{
+  const w=e.target.closest&&e.target.closest('#page .ft-wrap');if(!w||!FX)return;
+  e.preventDefault();const r=w.getBoundingClientRect(),x=e.clientX??ftPtr?.x,y=e.clientY??ftPtr?.y;
+  ftGesture={z:ftZoom,px:x!=null?x-r.left:w.clientWidth/2,py:y!=null?y-r.top:w.clientHeight/2};
+},{passive:false});
+document.addEventListener('gesturechange',e=>{if(!ftGesture)return;e.preventDefault();ftZoomAt(ftGesture.z*e.scale,ftGesture.px,ftGesture.py)},{passive:false});
+document.addEventListener('gestureend',e=>{if(!ftGesture)return;e.preventDefault();ftGesture=null},{passive:false});
+// drag pans, in both directions, from anywhere in the window (a step too: a drag is not a click)
+(()=>{let d=null;
+  document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('#page .ft-wrap');if(!w||e.button!==0||e.pointerType==='touch')return;
+    d={w,id:e.pointerId,x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop,on:false}});
+  document.addEventListener('pointermove',e=>{
+    if(e.target.closest&&e.target.closest('#page .ft-wrap'))ftPtr={x:e.clientX,y:e.clientY};
+    if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.on){if(dx*dx+dy*dy<25)return;d.on=true;d.w.classList.add('drag');try{d.w.setPointerCapture(d.id)}catch(_){}}
+    d.w.scrollLeft=d.l-dx;d.w.scrollTop=d.t-dy});
+  const end=e=>{if(!d||e.pointerId!==d.id)return;if(d.on){ftNoClick=performance.now();d.w.classList.remove('drag');try{d.w.releasePointerCapture(d.id)}catch(_){}}d=null};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+})();
+document.addEventListener('click',e=>{if(performance.now()-ftNoClick<350&&e.target.closest&&e.target.closest('#page .ft-wrap')){e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('resize',()=>{if(FX)requestAnimationFrame(ftApply)});
+function ftAfterRender(){   // after every render (also the live one): draw, keep where you were, reopen what you had open
+  const sh=document.getElementById('ft-sheet');if(sh){sh.innerHTML='';sh.hidden=true}
+  if(!FX)return;
+  drawTree();
+  const w=ftWrap();if(!w)return;
+  if(ftFirst){ftFirst=false;const m=FX.F.main&&document.getElementById('tp-'+FX.F.main);   // open at the main topic, actual size
+    if(m&&w.scrollWidth>w.clientWidth)w.scrollLeft=Math.max(0,(parseFloat(m.style.left)-FT.BANDX)*ftZoom);w.scrollTop=0}   // at the column's edge: no sliver of the topic before
+  else{w.scrollLeft=ftLeft;w.scrollTop=ftTop}
+  ftLeft=w.scrollLeft;ftTop=w.scrollTop;
+  w.addEventListener('scroll',()=>{ftLeft=w.scrollLeft;ftTop=w.scrollTop;ftEdges()},{passive:true});ftEdges();
+  if(ftSel)ftOpen(ftSel);
+}
+
+/* ---------- the page ---------- */
+function askLi(a,i,cls=''){
+  return `<li class="${cls}" id="ask-${esc(a.id)}" data-f="pt" data-k="a-${esc(a.id)}">${askBody(a,i)}</li>`;
+}
+function stCls(s){return /已预订|已付款|已购买|已完成/.test(s)?'st-ok':/已决定/.test(s)?'st-plan':/不需要/.test(s)?'st-na':'st-todo'}
+const TODAY=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
+const GN=I.enum.group;
+function todoLi(item){
+  const d=item.date,over=d&&d[0]!=='ASAP'&&dOf(d[1]||d[0])<TODAY;
+  const badge=d?`<span class="dbadge${over?' over':''}">${dLabel(d[0],d[1])}${over?`<span class="ov">${t('overdue')}</span>`:''}</span>`:'';
+  const st=item.status&&(item.status!=='未办'||item.chk)?`<span class="st ${stCls(item.status)}">${esc(enumLabel('status',item.status))}</span>`:'';
+  const opts=(item.options||[]).length?`<ul class="opts">${item.options.map(o=>`<li><b>${esc(o.opt)}</b>${LANG==='en'?': ': '：'}${esc(o.cost)}</li>`).join('')}</ul>`:'';
+  const parts=(item.parts||[]).length?`<ul class="parts">${item.parts.map(x=>`<li>${esc(x.text)}${x.rec?`<span class="prec">${LANG==='en'?'Advice: ':'建议：'}${esc(x.rec)}</span>`:''}</li>`).join('')}</ul>`:'';
+  const say=item.say&&!item.sayUp?`<p class="use"><button type="button" class="chip cmd say" data-kind="cmd" data-v="${esc(item.say)}" data-copy="${esc(item.say)}" title="${t('copyAndPaste')}"><b class="cl">${item.kind==='去办'||item.kind==='确认'?t('doAfter'):t('decideAfter')}</b><span class="v">${esc(item.say)}</span></button></p>`:'';
+  return `<li id="todo-${item.no}" data-f="pt" data-todo="1" data-k="q-${esc(item.id)}"><span class="no">${item.no}</span><div class="tb"><p class="t">${badge}${withRefs(item.text)}${st}${ev(item.turns,'q'+item.id)}</p>${
+    item.rec?`<p class="rec"><span class="lab">${LANG==='en'?'Advice':'建议'}</span>${withRefs(item.rec)}</p>`:''}${opts}${item.why?`<p class="why"><span class="lab">${t('why')}</span>${esc(item.why)}</p>`:''}${
+    item.how?`<p class="how"><span class="lab">${LANG==='en'?'How':'怎么做'}</span>${esc(item.how)}</p>`:''}${item.note?`<p class="note">${esc(item.note)}</p>`:''}${parts}${uses(item.use,'')}${say}</div></li>`;
+}
+function doneLi(r){
+  return `<li class="done" data-f="pt" data-k="q-${esc(r.id)}"><span class="no">✓</span><div class="tb"><p class="t">${esc(r.text)}<span class="st ${stCls(r.status)}">${esc(enumLabel('status',r.status))}</span>${ev(r.turns,'q'+r.id)}</p>${r.note?`<p class="note">${esc(r.note)}</p>`:''}</div></li>`;
+}
+function render(){
+  const asks=P.asks||[],dec=P.decisions||[],dmore=P.decisions_more||[],dmin=P.decisions_minor||[],dold=P.decisions_old||[],outs=P.outputs||[],entry=P.entry||[],
+        groups=P.groups||[],keys=P.keynums||[],now=P.now||{},runs=P.runs||[],tables=P.todo_tables||[],aiOwed=P.todos_ai||[];
+  const base=(P.todos||[]).slice();
+  // items handed in under the old "pending" key (older data, the poll tests) render as choices after the rest
+  const legacy=(P.pending||[]).filter(p=>!base.some(t=>t.id===p.id)).map((p,i)=>({id:p.id||('LP'+i),kind:'拍板',text:p.q||p.text||'',rec:p.rec||'',options:p.options||[],
+    why:p.why||'',how:p.how||'',say:'',date:null,status:'',note:'',grp:'pick',fold:false,turns:p.turns||[],no:base.length+i+1}));
+  const todos=base.concat(legacy);
+  decLab=Object.assign({},P.dec_labels||{});[...dec,...dmore,...dmin,...dold].forEach(d=>{if(d.no)decLab[d.id]=d.no});
+  todoLab=Object.assign({},P.todo_labels||{});
+  const span=D.span||[];
+  // "截至 M/D"; with the year when that date is before the conversation's first day or in another year than its last day
+  const asOf=v=>{const e=String(P.end||''),ey=e.slice(0,4),s0=(span[0]||'').slice(0,5),start=s0?`${s0>e.slice(5,10)?ey-1:ey}-${s0}`:'';
+    return v.slice(0,4)!==ey||(start&&v<start)?v.replace(/-/g,'/'):v.slice(5).replace('-','/')};
+  const stepsFigs=asks.flatMap(a=>(a.figs||[]).filter(g=>g.type==='steps'));
+  const stepsVals=new Set(stepsFigs.flatMap(g=>g.rows.map(r=>+r.value)));
+  const num=s=>+String(s).replace(/[^\d.]/g,'');
+  const figOf=k=>{const vs=(k.hist||[]).map(x=>num(x.value)).concat(num(k.value));const g=stepsFigs.find(g=>g.rows.some(r=>vs.includes(+r.value)));return g?(g.id||g.title):null};
+  // 现在: who / doing / until / where to look, what still runs in the background, and a pointer (not a copy) to the to-dos
+  const endD=P.end?dOf(P.end):null,ago=endD?Math.floor((TODAY-endD)/864e5):0;
+  const stale=endD&&ago>=1?`<span class="stale${ago>=7?' old':''}">${LANG==='en'?`Stopped at ${MON[endD.getMonth()+1]} ${endD.getDate()} · ${ago} day${plural(ago)} ago`:`这页停在 ${endD.getMonth()+1}/${endD.getDate()}，已过 ${ago} 天`}</span>`:'';
+  const ud=now.until_date?dOf(now.until_date):null,past=ud&&ud<TODAY;
+  const dk=t=>t.date?(t.date[0]==='ASAP'?'0':t.date[0]):'9';
+  const first=todos[0];
+  const short=x=>{const s=String(x||'');return s.length>60?s.slice(0,59)+'…':s};
+  const fd=first&&first.date;
+  if(first&&first.say)first.sayUp=true;
+  const ptr=first?`<span class="np ptr"><span class="lab">${t('youToDo')}</span><a class="tref" href="#todo-${first.no}" data-tref="${first.no}">${first.no}. ${esc(short(first.text))}</a>${fd?(fd[0]==='ASAP'?`<span class="due">${t('asap')}</span>`:`<span class="due">${dLabel(fd[0],fd[1])}</span>`):''}<span class="cnt">${t('toDoCount',{n:todos.length,s:plural(todos.length)})}</span></span>${
+    first.say?`<p class="use"><button type="button" class="chip cmd say" data-kind="cmd" data-v="${esc(first.say)}" data-copy="${esc(first.say)}" title="${t('copyAndPaste')}"><b class="cl">${first.kind==='去办'||first.kind==='确认'?t('doAfter'):t('decideAfter')}</b><span class="v">${esc(first.say)}</span></button></p>`:''}`:'';
+  const runLi=r=>`<li data-item data-k="b-${esc(r.id)}"><span class="rw">${esc(r.what)}</span>${r.name?` <span class="rk">· ${enumLabel('runKind',r.kind)} ${LANG==='en'?'“'+esc(r.name)+'”':'「'+esc(r.name)+'」'}${r.sched?' · '+esc(r.sched):''}</span>`:''}${
+    r.ref?`<button type="button" class="sidc" data-copy="${esc(r.ref)}" title="${LANG==='en'?'Copy full ID':'复制完整 ID'}">${r.kind==='session'?'session':LANG==='en'?'task':'任务'} ID ${esc(r.ref.slice(0,8))}</button>`:''}${r.status==='不确定'?`<span class="rk"> · ${LANG==='en'?'status unclear':'不确定还在不在跑'}</span>`:''}${ev(r.turns,'r'+r.id)}${
+    r.done_when?`<span class="rd"><span class="lab">${t('howCheck')}</span>${esc(r.done_when)}</span>`:''}</li>`;
+  const runsH=runs.length?`<div class="bg" data-row="${t('background')}"><p class="bh">${t('background')}<span class="c">${runs.length}</span><span class="bs">${t('backgroundNote')}</span></p><ul class="runs">${runs.slice(0,3).map(runLi).join('')}</ul>${runs.length>3?`<details class="tmore"><summary>${t('moreBackground',{n:runs.length-3,s:plural(runs.length-3)})}</summary><ul class="runs">${runs.slice(3).map(runLi).join('')}</ul></details>`:''}</div>`:'';
+  const nowH=(now.doing||now.who||runs.length||first)?`<div class="now" data-row="${t('now')}"><p class="nh"><span class="nl">${t('now')}</span>${now.who?`<b class="nw">${esc(now.who)}</b>`:''}${stale}</p><span data-item>${
+    now.doing?`<span class="np">${esc(now.doing)}</span>`:''}${now.until?`<span class="np"><span class="lab">${t('when')}</span>${esc(now.until)}${past?(/起|之后|以后|后可|后再|after|later|from|by\b/i.test(now.until)?`<span class="past ok">${t('nowCanCheck')}</span>`:`<span class="past">${LANG==='en'?'overdue':'已过'}</span>`):''}</span>`:''}${
+    now.see?`<span class="np"><span class="lab">${t('where')}</span>${esc(now.see)}</span>`:''}</span>${uses(P.now_use,'')}${ptr}</div>`:'';
+  let h=`<header data-k="head">
+    <p class="kicker"><span class="kt">${t('handoff')} · ${t('organizedThrough',{n:D.through})} · ${esc((span[0]||'').slice(0,5))} → ${esc((span[1]||'').slice(0,5))}${D.n_turns>D.through?`<span class="kn2">${t('conversationThrough',{n:D.n_turns})}</span>`:''}</span><button type="button" class="sidc" data-copy="${esc(sid)}" title="${t('copySession')}">session ${esc(sid.slice(0,8))}</button></p>
+    <h1 data-f="title">${esc(P.title)}</h1>
+    ${P.lede?`<p class="lede">${withRefs(P.lede)}</p>`:''}
+    ${keys.length?`<div class="keynums" data-row="${t('keyNumbers')}">${keys.map(k=>{const hist=k.hist||[],fig=hist.some(x=>stepsVals.has(num(x.value)))?figOf(k):null;
+      return `<div class="kn" data-item data-k="n-${esc(k.id)}"><span class="kl">${esc(k.label)}${k.scope?` · ${esc(k.scope)}`:''}${ev(k.turns,'k'+k.id)}</span><span class="kv">${esc(k.value)}</span>${
+        k.includes?`<span class="ki">${esc(k.includes)}</span>`:''}${k.vs?`<span class="kvs">${t('compare')}${esc(k.vs)}</span>`:''}${
+        fig?`<span class="kh"><a class="dref" href="#fig-${esc(fig)}" data-fig="${esc(fig)}">${t('seeFigure')}</a></span>`:hist.length?`<span class="kh">${t('formerly')} ${hist.map(x=>`<s>${esc(x.value)}</s>${x.why?paren(esc(x.why)):''}`).join(' → ')}</span>`:''}${
+        k.as_of?`<span class="kvs">${t('asOf')} ${esc(asOf(k.as_of))}</span>`:''}</div>`}).join('')}</div>`:''}
+    ${nowH}
+    ${entry.length?`<div class="entry" id="s-entry" data-row="${t('readyToUse')}"><p class="eh">${t('readyToUse')}<span class="ec">${(entry.some(e=>e.use&&e.use.kind==='path'))?` · ${t('fileGenerated',{when:String(D.generated||'').slice(5,16).replace('T',' ')})}`:''}</span></p><ul class="elist">${entry.map(e=>`<li data-item>${chip(e.use,e.label)}${e.how?`<span class="ehow">${esc(e.how)}</span>`:''}</li>`).join('')}</ul></div>`:''}
+    ${runsH}
+  </header>
+  <nav class="jump" aria-label="${t('nav')}">${[['s-todo',t('toDoNav'),todos.length],['s-dec',t('decisionsSection'),dec.length+dmore.length],['s-asks',P.flow&&(P.flow.nodes||[]).length?t('flowSection'):t('asksSection'),P.flow&&(P.flow.nodes||[]).length?P.flow.nodes.length:asks.filter(a=>!a.superseded).length],[outs.length?'s-out':'s-entry',outs.length?t('outputsNav'):t('readyToUse'),outs.length+entry.length]].filter(x=>x[2]).map(x=>`<a href="#${x[0]}">${x[1]}<b>${x[2]}</b></a>`).join('')}<span class="evhint">${t('navHint')}</span></nav>`;
+  // 要你做的: every open task once, one numbering: dated first (overdue in red), then choices, the checklist tables
+  // (a booked / bought line stays, grey with ✓, so the table shows what's done and what isn't), things to go and do, checks
+  if(todos.length||tables.length||aiOwed.length){
+    let th='';
+    const bkey=t=>t.chk?'chk:'+t.chk:t.grp,seen=[];
+    todos.filter(t=>!t.fold).forEach(t=>{if(!seen.includes(bkey(t)))seen.push(bkey(t))});
+    tables.forEach(tb=>{if(!seen.includes('chk:'+tb.id))seen.push('chk:'+tb.id)});
+    const blocks=seen.map(k=>k.startsWith('chk:')?['chk',tables.find(tb=>'chk:'+tb.id===k)]:[k]).filter(b=>b[0]!=='chk'||b[1]);
+    for(const [g,tb] of blocks){
+      if(g==='chk'){
+        const byId=Object.fromEntries(todos.filter(t=>t.chk===tb.id).map(t=>[t.id,t]));
+        const shown=tb.rows.filter(r=>r.done||(byId[r.id]&&!byId[r.id].fold));
+        th+=`<h3 class="tdg">${esc(tb.title)}<span class="c">${t('doneCount',{done:tb.done,total:tb.total??tb.rows.length})}</span></h3><ol class="td">${shown.map(r=>r.done?doneLi(r):todoLi(byId[r.id])).join('')}</ol>`;
+        continue;
+      }
+      const vis=todos.filter(t=>t.grp===g&&!t.chk&&!t.fold);if(!vis.length)continue;
+      th+=`<h3 class="tdg">${GN[g]}<span class="c">${vis.length}</span></h3><ol class="td">${vis.map(todoLi).join('')}</ol>`;
+    }
+    const folded=todos.filter(t=>t.fold);
+    const cut=x=>{const t=String(x||'').replace(/[？?]$/,'');if(t.length<=18)return t;const m=t.slice(0,18).match(/^(.*[\s、，,：:；])/);return (m?m[1].replace(/[\s、，,：:；]+$/,''):t.slice(0,16))+'…'};
+    if(folded.length)th+=`<details class="tmore"><summary>${t('moreSecondary',{n:folded.length,s:plural(folded.length),items:esc(folded.slice(0,2).map(t=>cut(t.text)).join(LANG==='en'?'; ':'；')),etc:folded.length>2?(LANG==='en'?' and more':' 等'):''})}</summary><ol class="td">${folded.map(todoLi).join('')}</ol></details>`;
+    if(aiOwed.length)th+=`<p class="tai" data-f="pt" data-k="ai"><span class="lab">${t('aiOwes')}</span>${aiOwed.map(x=>esc(x.text)).join(' · ')}</p>`;
+    const legend=tables.some(tb=>tb.rows.some(r=>/已决定|已预订/.test(r.status||'')));
+    h+=`<section class="module" id="s-todo" data-k="todo"><h2 data-f="title">${t('toDoSection')}<span class="n">${todos.length}</span>${legend?`<span class="sub">${t('bookedLegend')}</span>`:''}</h2>${th}</section>`;
+  }
+  if(dec.length||dmore.length||dmin.length||dold.length){
+    const small=d=>`<li id="dec-${esc(d.id)}" class="${d.where==='old'?'old':''}" data-k="d-${esc(d.id)}"><span class="no">${esc(d.no)}</span><span class="t">${d.where==='old'?`<s>${withRefs(d.text)}</s>`:withRefs(d.text)}${ev(d.turns,'d'+d.id)}</span>${d.by?`<span class="by">→ ${LANG==='en'?'superseded by ':'被'}${esc(d.by)}${LANG==='en'?'':'取代'}</span>`:d.where==='old'?`<span class="by">→ ${LANG==='en'?'superseded':'已被取代'}</span>`:''}${why(d)}</li>`;
+    const why=d=>{if(!d.why)return'';const m=String(d.why).match(/^\s*代价(?:是|：|:)\s*/);return `<span class="why"><span class="lab">${m?t('cost'):t('why')}</span>${withRefs(m?d.why.slice(m[0].length):d.why)}</span>`};
+    const full=(d,cls,vis)=>`<li id="dec-${esc(d.id)}" class="${cls}"${vis?' data-f="pt"':''} data-k="d-${esc(d.id)}"><span class="no">${esc(d.no)}</span><span class="t">${withRefs(d.text)}${ev(d.turns,'d'+d.id)}</span>${why(d)}${(d.basis||[]).length?`<span class="why"><span class="lab">${t('relatedNumbers')}</span>${esc(d.basis.join(LANG==='en'?'; ':'；'))}</span>`:''}${d.dropped?`<span class="drop"><span class="lab">${t('dropped')}</span>${withRefs(d.dropped)}</span>`:''}</li>`;
+    const topN=dec.filter(d=>d.top).length;
+    h+=`<section class="module" id="s-dec" data-k="decisions"><h2 data-f="title">${t('decisionsSection')}<span class="n">${dec.length+dmore.length}</span><span class="sub">${t('decisionsSub')}${topN&&dec.length>topN?(topN===1?t('topDecisionOne'):t('topDecisions',{n:topN})):''}</span></h2><ol class="dec">${
+      dec.map((d,i)=>full(d,`${d.top?'top':''}${!d.top&&i&&dec[i-1].top?' rest1':''}`,true)).join('')}</ol>${
+      (dmore.length||dmin.length||dold.length)?`<details class="decfold"><summary>${[dmore.length?t('moreDecisions',{n:dmore.length,s:plural(dmore.length)}):'',dmin.length?t('processDecisions',{n:dmin.length,s:plural(dmin.length)}):'',dold.length?t('supersededDecisions',{n:dold.length,s:plural(dold.length)}):''].filter(Boolean).join(' · ')}</summary>${
+        dmore.length?`<ol class="dec">${dmore.map(d=>full(d,'',false)).join('')}</ol>`:''}${(dmin.length||dold.length)?`<ol class="dec small">${dmin.map(small).join('')}${dold.map(small).join('')}</ol>`:''}</details>`:''}</section>`;
+  }
+  FX=null;
+  if(P.flow&&(P.flow.nodes||[]).length)h+=flowHTML();
+  else if(asks.length){
+    const byId=Object.fromEntries(asks.map((a,i)=>[a.id,[a,i]]));
+    const parts=(groups.length?groups:[{title:'',rows:asks.map(a=>a.id),main:false}]).map(g=>({g,rows:(g.rows||[]).map(r=>byId[r]).filter(Boolean)})).filter(p=>p.rows.length);
+    const inG=new Set(parts.flatMap(p=>p.rows.map(([a])=>a.id))),rest=asks.map((a,i)=>[a,i]).filter(([a])=>!inG.has(a.id));
+    if(rest.length){if(parts.length)parts[parts.length-1].rows.push(...rest);else parts.push({g:{title:''},rows:rest})}
+    let body='';
+    parts.forEach((pt,pi)=>{
+      if(parts.length>1)body+=`<li class="grp" id="g-${pi+1}" data-k="grp-${pi+1}" data-t="${esc(pt.g.title)}">${t('part',{n:pi+1})} · ${esc(pt.g.title)}${pt.g.main?`<span class="main">${t('mainLine')}</span>`:''}</li>`;
+      const live=pt.rows.filter(([a])=>!a.superseded),old=pt.rows.filter(([a])=>a.superseded);
+      body+=live.map(([a,i])=>askLi(a,i)).join('');
+      if(old.length)body+=`<li class="oldbox"><details class="olds"><summary>${t('supersededQuestions',{n:old.length,s:plural(old.length)})}</summary><ol>${old.map(([a,i])=>askLi(a,i,'old')).join('')}</ol></details></li>`;
+    });
+    h+=`<section class="module" id="s-asks" data-k="asks"><h2 data-f="title">${t('asksSection')}<span class="n">${asks.filter(a=>!a.superseded).length}</span><span class="sub">${t('asksSub')}</span></h2><ol class="asks">${body}</ol></section>`;
+  }
+  if(outs.length)h+=`<section class="module" id="s-out" data-k="outputs"><h2 data-f="title">${t('outputsSection')}<span class="n">${outs.length+entry.length}</span><span class="sub">${t('outputsSub')}</span></h2><p class="cap">${entry.length?t('entryMore',{n:entry.length}):''}${t('filesGeneratedAt',{when:esc(String(D.generated||'').slice(5,16).replace('T',' '))})}</p><ol class="outs">${
+    outs.map((o,i)=>`<li data-f="pt" data-k="o-${esc(o.id)}">${chip(o.use,o.label)}${ev(o.turns,'o'+o.id)}${o.how&&!(i&&outs[i-1].how===o.how)?`<span class="how">${esc(o.how)}</span>`:''}</li>`).join('')}</ol></section>`;
+  const c=D.cost||{};
+  h+=`<footer>${P.spend?`<p class="spend">${t('spend')}<b>${Number(P.spend.credits).toLocaleString('en-US')} credits</b>${paren(t('spendAt',{at:esc(P.spend.at)}))}</p>`:''}${t('footerOrganized',{n:D.through})}${LANG==='en'?' ':''}${t('footerTurnHint')}${(()=>{const tt=D.totals||{},x=[[tt.links,'materialsLink'],[tt.tables,'materialsTable'],[tt.files,'materialsFile'],[tt.research,'materialsResearch']].filter(([n])=>n).map(([n,k])=>n+' '+t(k,{s:plural(n)}));return x.length?paren(`${LANG==='en'?'': '共 '}${x.join(LANG==='en'?', ':'、')}`):''})()}${LANG==='en'?'.':'。'}
+    <details class="foot"><summary>${t('spendDetails')}</summary><div class="fb">${t('generated')}${esc(D.generated)} · ${esc(D.model)}<br>${t('buildCost',{n:c.this_version??'—',total:c.all_runs??'—'})}<br>${t('regenerate')}<code>${esc(D.regen||'')}</code></div></details></footer>`;
+  document.getElementById('page').innerHTML=h;
+  ftAfterRender();
+  checkAlive(document.getElementById('page'));
+  fabState();
+}
+
+/* ---------- local links: ask the service whether the page is still up ---------- */
+const aliveCache={};
+function checkAlive(root){
+  for(const el of root.querySelectorAll('[data-alive]')){
+    const u=el.getAttribute('data-alive');if(!u||el.dataset.aliveDone)continue;el.dataset.aliveDone='1';
+    const p=aliveCache[u]||(aliveCache[u]=fetch('/api/alive?u='+encodeURIComponent(u),{cache:'no-store'}).then(r=>r.status===200?r.json():null).catch(()=>null));
+    p.then(j=>{if(!j||j.ok!==false)return;el.classList.add('dead');el.title=(el.title||u)+' · '+t('closed');
+      if(!el.querySelector('.deadm'))el.insertAdjacentHTML('beforeend',`<span class="deadm">${t('closed')}</span>`)});
+  }
+}
+
+/* ---------- 目录: button + bottom sheet by section and Part ---------- */
+const fab=document.getElementById('fab'),sheet=document.getElementById('sheet'),mask=document.getElementById('mask');
+function tocItems(){
+  const out=[];
+  for(const s of document.querySelectorAll('#page section[id]')){
+    const h=s.querySelector('h2'),c=h?h.cloneNode(true):null;if(c)c.querySelectorAll('.n,.sub').forEach(x=>x.remove());
+    out.push({id:s.id,name:c?c.textContent.trim():s.id,n:h?.querySelector('.n')?.textContent||'',sub:false});
+    if(s.id==='s-asks')for(const g of s.querySelectorAll('li.grp[id]'))out.push({id:g.id,name:g.dataset.t||g.textContent.replace(/^PART\s*\d+\s*·\s*/,''),n:g.querySelector('.main')?t('mainLine'):'',sub:true});
+  }
+  return out;
+}
+function curSection(items){let r=null;for(const it of items){const el=document.getElementById(it.id);if(el&&el.getBoundingClientRect().top<innerHeight*.35)r=it.id}return r}
+function openSheet(){
+  const items=tocItems(),c=curSection(items);
+  sheet.innerHTML=`<p class="sh">${t('toc')}</p>`+items.map(it=>`<a href="#${esc(it.id)}" data-sd-jump="${esc(it.id)}" class="${it.sub?'sub':''}${it.id===c?' cur':''}"${it.id===c?' aria-current="true"':''}>${esc(it.name)}${it.n?`<b>${esc(it.n)}</b>`:''}</a>`).join('')+`<a href="#" data-sd-jump="end">${t('backBottom')}</a>`;
+  sheet.hidden=mask.hidden=false;
+  (sheet.querySelector('a.cur')||sheet.querySelector('a')).focus({preventScroll:true});
+}
+function closeSheet(){if(sheet.hidden)return;sheet.hidden=mask.hidden=true;fab.focus({preventScroll:true})}
+fab.addEventListener('click',()=>sheet.hidden?openSheet():closeSheet());
+mask.addEventListener('click',closeSheet);
+sheet.addEventListener('click',e=>{const a=e.target.closest('[data-sd-jump]');if(!a)return;e.preventDefault();closeSheet();const id=a.dataset.sdJump;
+  if(id==='end')scrollTo({top:document.documentElement.scrollHeight,behavior:'auto'});
+  else{const el=document.getElementById(id);if(el)scrollTo({top:el.getBoundingClientRect().top+scrollY-16,behavior:'auto'})}});
+addEventListener('keydown',e=>{if(sheet.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();closeSheet()}
+  else if(e.key==='Tab'){const a=[...sheet.querySelectorAll('a')];if(!a.length)return;const i=a.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();a[a.length-1].focus()}else if(!e.shiftKey&&i===a.length-1){e.preventDefault();a[0].focus()}}});
+function fabState(){
+  const h=document.querySelector('#page nav.jump')||document.querySelector('#page header');if(!h)return;
+  const maxY=document.documentElement.scrollHeight-innerHeight;
+  const lim=Math.min(h.getBoundingClientRect().bottom+scrollY,maxY-2);
+  const on=scrollY>Math.max(24,lim-1);
+  fab.classList.toggle('on',on);fab.tabIndex=on?0:-1;
+}
+addEventListener('scroll',fabState,{passive:true});addEventListener('resize',fabState);
+
+render();
+
+/* ---------- live: poll the page's own URL (keeping s / writer / theme); a newer version re-renders in place ---------- */
+async function poll(){
+  try{
+    const q=new URLSearchParams(location.search);q.set('_',String(Date.now()));
+    const r=await fetch(location.pathname+'?'+q.toString(),{cache:'no-store'});if(!r.ok)return false;
+    const t=await r.text(),m=t.match(/<script id="alt-data" type="application\/json">([\s\S]*?)<\/script>/);if(!m)return false;
+    const nd=JSON.parse(m[1]);if(nd.generated===D.generated||nd.sid!==D.sid)return false;
+    const open=[...document.querySelectorAll('#page details[open]')].map(d=>d.dataset.aid||d.className);
+    const anchor=[...document.querySelectorAll('#page [data-k]')].find(e=>e.getBoundingClientRect().bottom>0),key=anchor?.dataset.k,top=anchor?.getBoundingClientRect().top;
+    Object.assign(D,nd);P=D.page;render();
+    for(const k of open){const d=document.querySelector(`#page details.more[data-aid="${CSS.escape(k)}"]`)||document.querySelector(`#page details.${CSS.escape(String(k).split(' ')[0]||'x')}`);if(d){d.open=true;if(d.matches('details.more'))fillMore(d)}}
+    const back=key&&document.querySelector(`#page [data-k="${CSS.escape(key)}"]`);if(back)scrollBy(0,back.getBoundingClientRect().top-top);
+    fabState();toast(LANG==='en'?`Updated through turn ${D.through}`:`已更新到第 ${D.through} 轮`);
+    return true;
+  }catch(_){return false}
+}
+setInterval(poll,15000);
+
+/* ---------- #n: the original turn, in place ---------- */
+let turnsP=null;
+const getTurns=()=>turnsP||(turnsP=fetch(`/api/session?s=${encodeURIComponent(sid)}`).then(r=>r.json()).then(j=>Object.fromEntries((j.turns||[]).map(t=>[t.n,t]))).catch(()=>({})));
+const WHO={user:t('whoUser'),agent:t('whoAgent'),subagent:t('whoSubagent')};
+function mdLite(s){   // enough markdown for answers: paragraphs, lists, bold, code, tables
+  const lines=String(s||'').split('\n');let out='',inT=false,inL=false;
+  const inl=x=>esc(x).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a class="ext" href="$2" target="_blank" rel="noopener">$1</a>');
+  for(const ln of lines){
+    if(/^\s*\|/.test(ln)){if(/^\s*\|[\s:|-]+\|\s*$/.test(ln))continue;if(!inT){out+='<table>';inT=true}out+='<tr>'+ln.trim().replace(/^\||\|$/g,'').split('|').map(c=>`<td>${inl(c.trim())}</td>`).join('')+'</tr>';continue}
+    if(inT){out+='</table>';inT=false}
+    if(/^\s*([-*]|\d+\.)\s+/.test(ln)){if(!inL){out+='<ul>';inL=true}out+=`<li>${inl(ln.replace(/^\s*([-*]|\d+\.)\s+/,''))}</li>`;continue}
+    if(inL){out+='</ul>';inL=false}
+    if(/^\s*#{1,4}\s/.test(ln)){out+=`<p><b>${inl(ln.replace(/^\s*#+\s/,''))}</b></p>`;continue}
+    if(ln.trim())out+=`<p>${inl(ln)}</p>`;
+  }
+  return out+(inT?'</table>':'')+(inL?'</ul>':'');
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button.ev');if(!b)return;
+  e.preventDefault();
+  const host=b.closest('li,p,div.kn');const key=b.dataset.key;
+  const open=host.parentElement.querySelector(`.orig[data-key="${CSS.escape(key)}"]`)||host.querySelector(`.orig[data-key="${CSS.escape(key)}"]`);
+  if(open){open.remove();b.setAttribute('aria-expanded','false');return}
+  b.setAttribute('aria-expanded','true');
+  const n=+b.dataset.turn,T=await getTurns(),turn=T[n],meta=(D.turns_meta||{})[n]||{};
+  const div=document.createElement('div');div.className='orig';div.dataset.key=key;
+  if(!turn){div.innerHTML=`<p class="who">#${n}</p><p class="plain">${t('noOriginal')}</p>`}
+  else{
+    const forms=((D.forms||{})[n]||[]).map(f=>`<p class="f"><b>${t('formQuestion')}</b>${esc(f.q.slice(0,300))}${f.q.length>300?'…':''}\n<b>${t('yourAnswer')}</b>${esc(f.a)}</p>`).join('');
+    const u=turn.user||'';
+    div.innerHTML=`<p class="who">#${n} · ${esc(meta.local||'')} · ${WHO[turn.from||'user']||t('whoUser')}</p>${turn.from==='subagent'?'':`<p class="u">${esc(u.slice(0,600))}${u.length>600?'…':''}</p>`}${forms}<div class="a">${mdLite(turn.answer)}</div>`;
+  }
+  host.insertAdjacentElement(host.tagName==='P'?'afterend':'beforeend',div);
+});
+
+/* ---------- links open in the system browser from the Copilot panel; paths / commands copy ---------- */
+let tokenP=null;
+// the server injects OPEN_TOKEN when it serves this page at "/"; under /v/<name>/ it is read from "/"
+const getToken=()=>tokenP||(tokenP=(typeof OPEN_TOKEN!=='undefined'&&OPEN_TOKEN)?Promise.resolve(OPEN_TOKEN):fetch('/').then(r=>r.text()).then(s=>(s.match(/const OPEN_TOKEN='([^']+)'/)||[])[1]||'').catch(()=>''));
+// under /v/<name>/ there is no injected token: start reading it as soon as a link is pressed
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('a.ext,a.chip.url'))getToken()},true);
+function openExternal(u){
+  // WKWebView (the Copilot app panel) ignores target=_blank and window.open returns null there:
+  // fall back to the local service opening the system browser (same-origin + token, see server.py /api/open).
+  let w=null;try{w=window.open(u,'_blank')}catch(_){}
+  if(w){try{w.opener=null}catch(_){}return}
+  getToken().then(t=>fetch(`/api/open?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}`)).catch(()=>{});
+}
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1600)}
+async function copy(s){
+  try{await navigator.clipboard.writeText(s);return true}catch(_){}
+  const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok;
+}
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('a.ext,a.chip.url');
+  if(a&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();openExternal(a.href);a.classList.add('done');return}
+  const c=e.target.closest('[data-copy]');
+  if(c){e.preventDefault();const ok=await copy(c.dataset.copy);c.classList.toggle('done',ok);toast(ok?`${t('copied')}${c.dataset.copy}`:t('copyFailed'));return}
+  const fg=e.target.closest('a.dref[data-fig]');
+  if(fg){e.preventDefault();const el=document.getElementById('fig-'+fg.dataset.fig);const st=el&&el.closest('.ft-d');
+    if(st&&FX){ftReveal(st.id.slice(3));return}
+    if(el){scrollTo({top:el.getBoundingClientRect().top+scrollY-16,behavior:'auto'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1100)}return}
+  const tr=e.target.closest('a[data-tref]');
+  if(tr){e.preventDefault();const li=document.getElementById('todo-'+tr.dataset.tref);if(li){const f=li.closest('details');if(f)f.open=true;
+    scrollTo({top:li.getBoundingClientRect().top+scrollY-16,behavior:'auto'});li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),1100)}return}
+  const r=e.target.closest('a.dref');
+  if(r){e.preventDefault();const li=document.getElementById('dec-'+r.dataset.dref);if(li){const f=li.closest('details');if(f)f.open=true;
+    scrollTo({top:li.getBoundingClientRect().top+scrollY-innerHeight/3,behavior:'auto'});li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),1100)}}
+},true);
+mq.addEventListener?.('change',()=>{if(qs.get('theme'))return;document.documentElement.dataset.theme=theme()});
+</script>
+</body>
+</html>

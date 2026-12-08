@@ -1,0 +1,26 @@
+# local development tools (browser QA scripts, packaging helper, screenshots of test runs)
+dev/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# test and build output
+*.tmp
+*.log
+*.zip
+smoke*.json
+.taste-skill/
+playwright-report/
+test-results/
