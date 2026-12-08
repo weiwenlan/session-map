@@ -1,0 +1,55 @@
+name: test
+on:
+  push:
+  pull_request:
+defaults:
+  run:
+    shell: bash
+jobs:
+  unit:
+    name: unit (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.10"}
+          - {os: ubuntu-latest, python: "3.13"}
+          - {os: macos-latest, python: "3.13"}
+          - {os: windows-latest, python: "3.13"}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: unit tests (no model calls, standard library only)
+        run: |
+          python tests/test_run.py
+          python tests/test_flow.py
+          python tests/test_writer.py
+          python tests/test_i18n.py
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: plugin.json, hooks.json, the skill and the changelog agree
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib, re
+          p = json.loads(pathlib.Path("plugin.json").read_text(encoding="utf-8"))
+          for k in ("name", "version", "description", "license", "repository"):
+              assert p.get(k), f"plugin.json: missing {k}"
+          assert re.fullmatch(r"\d+\.\d+\.\d+", p["version"]), p["version"]
+          hooks = json.loads(pathlib.Path("com.github.copilot/hooks/hooks.json").read_text(encoding="utf-8"))
+          assert hooks.get("hooks", {}).get("agentStop"), "hooks.json has no agentStop hook"
+          skill = pathlib.Path("skills/session-map/SKILL.md").read_text(encoding="utf-8")
+          assert skill.startswith("---") and "\nname: session-map" in skill, "SKILL.md front matter"
+          log = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          assert f"## {p['version']} " in log, f"CHANGELOG.md has no entry for {p['version']}"
+          for f in pathlib.Path("examples").glob("*/events.jsonl"):
+              for line in f.read_text(encoding="utf-8").splitlines():
+                  json.loads(line)
+          print("ok:", p["name"], p["version"])
+          EOF

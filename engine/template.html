@@ -708,6 +708,7 @@ function ftLabel(label,turn){   // a step's label: one line if it fits; else two
   if(wOf(all)+tw<=inner)return `<span class="w">${esc(all)}${tn}</span>`;
   let best=null;
   for(let b=1;b<segs.length;b++){const a=segs.slice(0,b).join(''),z=segs.slice(b).join(''),l1=wOf(a),l2=wOf(z)+tw;if(l1>inner||l2>inner)continue;
+    if(/^\s*[?!.,;:)\]}…，。？！：；、）」』]/.test(z))continue;   // never start the second line with punctuation
     const sc=Math.max(l1,l2)+Math.abs(l1-l2)*.25-(/[，、：；,;:]$/.test(a)?30:0);if(!best||sc<best.sc)best={sc,a,z}}
   return best?`<span class="w">${esc(best.a)}</span><wbr><span class="w">${esc(best.z)}${tn}</span>`:ftWords(all)+tn;
 }
@@ -743,7 +744,7 @@ function nodeDetail(n,c){
 function stubPanel(o){
   const say=LANG==='en'?`Return to #${o.turn}, where you mentioned “${o.text}”, and continue there`:`回到 #${o.turn} 你提过的「${o.text}」，接着聊这个`;
   const host=(FX&&FX.opt[o.id]||[])[1],sib=host?(host.options||[]).filter(x=>x.status==='没聊'&&x.id!==o.id):[];
-  const others=sib.length?`<p class="fl-sib"><span class="lab">${t('thisStep')} ${sib.length}${LANG==='en'?' unpursued branch'+plural(sib.length):' 个没聊'}</span>${sib.map(x=>`<button type="button" class="fl-chip" data-ft-opt="${esc(x.id)}">${esc(x.text)}</button>`).join('')}</p>`:'';
+  const others=sib.length?`<p class="fl-sib"><span class="lab">${t('thisStep')} ${sib.length}${LANG==='en'?' unpursued branch'+(sib.length===1?'':'es'):' 个没聊'}</span>${sib.map(x=>`<button type="button" class="fl-chip" data-ft-opt="${esc(x.id)}">${esc(x.text)}</button>`).join('')}</p>`:'';
   return `<div class="fl-sd" data-sd="${esc(o.id)}"><p class="ft-sh"><span class="t">${esc(o.text)}</span><span class="ft-tag">${t('unspokenBranch')}</span></p><p><span class="lab">${t('offer')}</span>${quoted(esc(o.quote))}${ev([o.turn],'o'+o.id)}</p>${o.todo?`<p>${LANG==='en'?'This is also in ':'这件事也在'}<a class="dref" href="#todo-${o.todo}" data-tref="${o.todo}">${LANG==='en'?'to-do #'+o.todo:'要你做的第 '+o.todo+' 件'}</a>${LANG==='en'?'.':'里。'}</p>`:''}<p class="use"><button type="button" class="chip cmd say" data-kind="cmd" data-v="${esc(say)}" data-copy="${esc(say)}" title="${t('copyAndPaste')}"><b class="cl">${LANG==='en'?'Say this to AI':'可以对 AI 说'}</b><span class="v">${esc(say)}</span><span class="cp">${LANG==='en'?'Copy':'复制'}</span></button></p>${others}</div>`;
 }
 function treeLayout(c){
@@ -801,7 +802,7 @@ function flowHTML(){
   if(!top.length)top=open.slice(0,4);
   const rest=open.filter(o=>!top.includes(o)),byT=[];
   for(const o of rest){let g=byT.find(g=>g.t===o.topic);if(!g)byT.push(g={t:o.topic,os:[]});g.os.push(o)}
-  const openH=open.length?`<div class="fl-open"><p class="fl-oh"><span class="fl-ok">${t('openBranches')} <b>${open.length}</b>${LANG==='en'?' branch'+plural(open.length):' 个'}</span><span class="fl-os">${t('openBranchesHint')}</span><button type="button" class="fl-all" data-fl-all aria-expanded="false">${t('all')}</button></p><p class="fl-ol one">${top.map(chip).join('')}</p>${rest.length?`<div id="fl-rest" hidden>${byT.map(g=>`<p class="fl-ol"><span class="fl-ot">${esc((F.topics[g.t]||{}).name||'')}</span>${g.os.map(chip).join('')}</p>`).join('')}</div>`:''}</div>`:'';
+  const openH=open.length?`<div class="fl-open"><p class="fl-oh"><span class="fl-ok">${t('openBranches')} <b>${open.length}</b>${LANG==='en'?'':' 个'}</span><span class="fl-os">${t('openBranchesHint')}</span><button type="button" class="fl-all" data-fl-all aria-expanded="false">${t('all')}</button></p><p class="fl-ol one">${top.map(chip).join('')}</p>${rest.length?`<div id="fl-rest" hidden>${byT.map(g=>`<p class="fl-ol"><span class="fl-ot">${esc((F.topics[g.t]||{}).name||'')}</span>${g.os.map(chip).join('')}</p>`).join('')}</div>`:''}</div>`:'';
   const nT=F.order.length;
   const bar=`<div class="ft-bar" role="toolbar" aria-label="${t('zoomAndLocate')}"><span class="ft-seg"><button type="button" data-ft-zoom="-" aria-label="${t('zoomOut')}">−</button><button type="button" class="ft-pct" data-ft-zoom="1" title="${t('resetSize')}">100%</button><button type="button" data-ft-zoom="+" aria-label="${t('zoomIn')}">＋</button></span><button type="button" data-ft-zoom="fit" aria-pressed="false">${t('fitWidth')}</button><button type="button" class="ft-nav" data-ft-tab="early" hidden></button>${F.now?`<button type="button" class="ft-now" data-ft-zoom="now" title="${t('jumpNow')}"><i class="dot" aria-hidden="true"></i>${t('now')}<span class="nl"> · ${esc(c.byN[F.now]?.label||'')}</span><span class="arr"></span></button>`:''}</div>`;
   const key=`<p class="fl-key" aria-hidden="true"><span><i></i>${t('mainTopic')}</span>${nT>1?`<span><i class="k-s"></i>${t('otherTopics')}</span>`:''}<span><i class="k-g"></i>${t('gap')}</span>${open.length?`<span><i class="k-o"></i>${t('unspoken')}</span>`:''}${F.now?`<span><i class="k-n"></i>${t('nowMark')}</span>`:''}<span class="k-hint">${t('zoomHint')}</span></p>`;

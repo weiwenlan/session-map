@@ -1,35 +1,53 @@
 # session-map
 
-**A live one-page map of a GitHub Copilot CLI conversation, built only in the conversations where you ask for it.**
+**English** · [简体中文](README.zh-CN.md)
 
-Say **"open session map"** (or **"开脉络"**) in a conversation. session-map writes a page about that conversation, shows it in the Copilot app's side panel or in your browser, and updates it after every answer. A week later, that page alone tells you how to pick up the work:
+[![test](https://github.com/weiwenlan/session-map/actions/workflows/test.yml/badge.svg)](https://github.com/weiwenlan/session-map/actions/workflows/test.yml)
+[![release](https://img.shields.io/github/v/release/weiwenlan/session-map?color=c8102e)](https://github.com/weiwenlan/session-map/releases)
+[![license](https://img.shields.io/badge/license-MIT-555)](LICENSE)
+![GitHub Copilot CLI plugin](https://img.shields.io/badge/GitHub%20Copilot%20CLI-plugin-24292f)
+![tested on macOS and Windows](https://img.shields.io/badge/tested%20on-macOS%20·%20Windows-555)
 
-- **The header**: what the conversation achieved, in one line, and the few numbers that drove its decisions.
-- **Now**: whose turn it is, what is still running, and what you are waiting for.
-- **To do**: decisions for you to make, things to do and dated items. Each is a question with a recommendation and the exact words to tell the AI.
-- **Decisions**: what was decided, why, and what was given up.
-- **Conversation map**: a top-down tree of the topics, the branches each one grew, and where each branch got to. Options the AI offered that you never took up hang off the tree as dashed leaves. Click a step to see its result; the original turn is one more click away.
-- **Outputs**: the files, pages, links and commands the conversation produced, with full paths you can copy.
+**Pick up any long Copilot conversation from one page: what was decided, what's waiting for you, and the branches you never took.**
 
-Conversations you have not switched on are never touched and cost nothing.
+<p align="center"><img src="assets/hero-en.gif" width="720" alt="A session-map page: the brief at the top, then the conversation map. Clicking a step shows its result; clicking a dashed leaf shows an option the AI offered that was never taken up."></p>
 
-> 中文说明见文末 · [Chinese section below](#中文说明)
+A plugin for [GitHub Copilot CLI](https://github.com/github/copilot-cli) and the Copilot app. Say **"open session map"** in a conversation, and it writes a live page about that conversation: the outcome in one line, what was decided and why, what is waiting for you, the files and commands it produced, and a top-down map of where the conversation branched. Options the AI offered that you never took up stay on the map as dashed leaves, one click away from picking them up again. The page updates after every answer, and only in conversations you switch on.
 
-## Screenshots
+```shell
+copilot plugin install weiwenlan/session-map
+```
 
-**English page, first screen.** The title, key numbers, "Now", and the to-dos with their questions, recommendations and the words to tell the AI:
+Then say **open session map** in any conversation. Before the first build, the agent tells you what it will cost: session-map uses your own Copilot AI credits.
 
-<img src="docs/screenshot-en.png" width="540" alt="The first screen of an English page: title, three key numbers, the Now box and the to-do list">
+**Tested blind.** Every change to the layout had to beat the previous layout on real conversations before it shipped. Fresh AI readers, not told which page was which, picked the one that got them back up to speed, and model judges answered held-out questions about each conversation from the page alone:
 
-**The conversation map.** Topics sit side by side, each branch of a topic is a column, and time runs down. The red card is where the conversation is now. Scroll to zoom and drag to pan; click a step to see what you asked and what came of it:
+| Round | Change | Readers who preferred it | Questions answered from the page |
+|---|---|---:|---:|
+| 1 | One-page brief instead of one card per question | **12 of 12** | 68% vs 70% |
+| 2 | Labelled full paths, final numbers first, dated to-dos | **17 of 18** | **75%** vs 64% |
+| 3 | Each item in one place only, key decisions first | **10 of 15** | 73% vs 75% |
 
-<img src="docs/screenshot-map-en.png" width="600" alt="The conversation map: the main topic with its branches as columns, a second topic to the right, and the current step marked Now">
+18 real conversations, three readers each: [method, results and caveats](docs/EVALUATION.md). The conversation map came after round 3 and has not had a blind round of its own.
 
-**中文页面首屏.** The same layout in Chinese. Below the decisions, the map lists 还没聊的分支: options the AI offered that were never taken up.
+## What's on the page
 
-<img src="docs/screenshot-zh.png" width="540" alt="中文页面首屏：标题、现在、要你做的、定了什么、对话走向">
+| Part | What it tells you |
+|---|---|
+| **Header** | What the conversation achieved, in one line, and the few numbers that drove its decisions |
+| **Now** | Whose turn it is, what is still running, and what you are waiting for |
+| **To do** | Decisions for you and things to do, dated items first. Each is a question with a recommendation and the exact words to tell the AI |
+| **Decisions** | What was decided, why, and what was given up |
+| **Conversation map** | Topics side by side, each topic's branches as columns, time running down. Click a step for its result and the original turn; click a dashed leaf for the turn that offered it and a sentence to paste back to the AI |
+| **Outputs** | Files, pages, links and commands the conversation produced, with full paths you can copy |
 
-All three pages were built by the plugin from the synthetic test conversations in `tests/fixtures/`.
+Nothing is made up. Every decision, to-do, number and date carries a quote from the conversation that code checks word for word, and every option on the map must match the AI's actual answer in that turn. Anything that can't be found is dropped.
+
+| The brief | The conversation map | Side panel, dark mode |
+|---|---|---|
+| <img src="assets/brief-en.png" alt="The first screen: title, key numbers, Now, and the to-do list with dated items"> | <img src="assets/map-en.png" alt="The conversation map with branches as columns, dashed leaves for options never taken up, and the current step marked Now"> | <img src="assets/panel-dark-en.png" alt="The same page at side-panel width in dark mode"> |
+
+*The demo conversation is fictional (moving a WordPress blog to Astro). It is in [`examples/`](examples/), with the commands to build its page yourself.*
 
 ## Install
 
@@ -37,13 +55,13 @@ All three pages were built by the plugin from the synthetic test conversations i
 copilot plugin install weiwenlan/session-map
 ```
 
-Once it is listed in the awesome-copilot marketplace (built into Copilot CLI), you can install it with:
+Once it is listed in the awesome-copilot marketplace (built into Copilot CLI), you can also install it with:
 
 ```shell
 copilot plugin install session-map@awesome-copilot
 ```
 
-Check with `copilot plugin list`. Copilot CLI shows a deprecation warning for direct installs from a repository; marketplace installs are the long-term path.
+Check with `copilot plugin list`. Copilot CLI shows a deprecation warning for direct installs from a repository; marketplace installs are the long-term path. To update later: `copilot plugin update session-map`.
 
 **Requirements**
 - GitHub Copilot CLI, signed in. Tested with 1.0.115 on Windows and 1.0.123 on macOS.
@@ -129,7 +147,7 @@ The prompts themselves are written in Chinese; see [docs/PROMPTS.md](docs/PROMPT
 
 | | Measured |
 |---|---|
-| First build, quality models (the default): reads the whole conversation | Short conversations of 6–8 turns: 161–239 credits, 3½–4½ minutes.<br>20–60 turns: about 250–750 credits, 8–23 minutes (development measurements).<br>About 130 turns: about 900 credits, 21 minutes. |
+| First build, quality models (the default): reads the whole conversation | Short conversations of 6–8 turns: 161–239 credits, 3½–4½ minutes.<br>12 turns (the demo in [`examples/`](examples/)): 259–282 credits, 6–7 minutes.<br>20–60 turns: about 250–750 credits, 8–23 minutes (development measurements).<br>About 130 turns: about 900 credits, 21 minutes. |
 | First build, economy models (`--tier economy`) | About half of a quality build. Measured: 63–73 credits for a 2-turn conversation. |
 | Each later update (economy models) | 13–23 credits and 20–30 seconds for one new turn; 30–40 credits for a batch of three. |
 | Conversations you did not switch on | 0. The hook exits at once. |
@@ -154,9 +172,9 @@ The prompts themselves are written in Chinese; see [docs/PROMPTS.md](docs/PROMPT
 
 | Platform | Status |
 |---|---|
-| macOS | Tested: Copilot CLI 1.0.123, Python 3.15 (unit tests also on 3.9); Chromium, Firefox and WebKit (the app panel's engine) at 420/720/1200 px, light and dark |
-| Windows 11 | Tested: Copilot CLI 1.0.115, Python 3.13 (`py -3`), hook run by PowerShell 7 |
-| Linux | Not tested. It uses the same code paths as macOS. |
+| macOS | Tested end to end: Copilot CLI 1.0.123, Python 3.15 (unit tests also on 3.9); the page in Chromium, Firefox and WebKit (the app panel's engine) at 420/720/1200 px, light and dark |
+| Windows 11 | Tested end to end: Copilot CLI 1.0.115, Python 3.13 (`py -3`), hook run by PowerShell 7 |
+| Linux | Unit tests run in CI; not tested end to end. It uses the same code paths as macOS. |
 
 Known limits:
 - **Hooks and `copilot -p`.** The page updates from an `agentStop` hook. Copilot CLI runs plugin hooks in interactive sessions and in the Copilot app. In non-interactive `copilot -p` runs, CLI 1.0.115 on Windows does not run plugin hooks at all; 1.0.123 on macOS does. Without the hook, an open page still catches up on its own (it polls every 15 seconds), or you can run `sd.py rebuild`.
@@ -165,7 +183,10 @@ Known limits:
 - **The page server** stops after 12 hours without requests. It starts again with the next hook, `sd.py serve`, or when you switch a conversation on.
 - **Charts** are simple data charts drawn in CSS; there are no images.
 
-Tests: `python3 tests/test_run.py`, `test_flow.py`, `test_writer.py` and `test_i18n.py` make no model calls. `python3 tests/smoke.py [--acp]` is the end-to-end check in a scratch Copilot home: install, a first build of a fixture, and the hook gate with three real turns. It costs about 250–350 credits.
+## Tests
+
+- **Unit tests**: `python3 tests/test_run.py`, `tests/test_flow.py`, `tests/test_writer.py` and `tests/test_i18n.py`. They make no model calls and need only the standard library. CI runs them on Linux, macOS and Windows.
+- **End to end**: `python3 tests/smoke.py [--acp]` runs in a scratch Copilot home: install, a first build of a fixture conversation, and the hook gate with three real turns. It costs about 250–350 credits.
 
 ## Uninstall
 
@@ -182,46 +203,3 @@ Optionally, also delete the switch files `session-state/*/files/digest.on`.
 ## License
 
 [MIT](LICENSE) © 2026 weiwenlan
-
----
-
-## 中文说明
-
-**session-map（脉络页）**：在一段 Copilot 对话里说“开脉络”，就给这段对话生成一页实时纪要。页面显示在 Copilot App 的右侧面板，或者你的浏览器里；之后每轮回答结束都会自动更新。
-
-页面内容：
-- 这段对话做成了什么，定了哪些事、为什么。
-- 等你拍板或去办的事，每件写成问句，附建议和可以直接对 AI 说的话。
-- 一张从上往下分叉的“对话走向”图：聊了哪几件事，每件分出哪几条线，哪些选项还没聊。点一步就能看那一问的结果。
-- 产出的文件、页面、链接和命令。
-
-没开脉络的对话一概不动、不花钱。
-
-**安装**：`copilot plugin install weiwenlan/session-map`。进入 awesome-copilot 之后，也可以用 `copilot plugin install session-map@awesome-copilot` 安装。需要已登录的 Copilot CLI 和 Python 3.9 以上，不依赖别的。
-
-**怎么用**
-
-| 你说 | 结果 |
-|---|---|
-| 开脉络 | 先报预计花费，再打开页面 |
-| 关脉络 | 停止更新，页面保留 |
-| 脉络页怎么样了 | 查看进度和已花费 |
-| 重新整理脉络 | 从第 1 轮重新生成 |
-
-**花费**：**用的是你自己的 Copilot AI credits。**
-- 首次生成（质量档）：短对话实测 161–239 credits；20–60 轮约 250–750；约 130 轮约 900。
-- 之后每次增量：一轮约 13–23 credits。
-- 预估超过 600 credits 时，会先问你。
-
-**语言**：页面跟随对话语言，支持中文和英文。只看你自己说的话，去掉代码、链接和路径后，汉字数不少于英文单词数就出中文页，否则出英文页。也可以在开脉络时指定，或者在设置里固定。
-
-**隐私**
-- 对话内容会再发给 Copilot 的模型做整理。
-- 本地服务只绑定 127.0.0.1。
-- 数据都在 `<COPILOT_HOME>/session-map/`，对话目录里只多一个开关文件 `files/digest.on`。
-
-**已知限制**：Windows 上的 Copilot CLI 1.0.115 在 `copilot -p` 非交互模式下不运行插件 hook。交互会话和 Copilot App 里正常；页面开着时，它也会自己补上更新。
-
-**卸载**：`copilot plugin uninstall session-map`，然后删除 `~/.copilot/session-map`。
-
-**许可证**：MIT。

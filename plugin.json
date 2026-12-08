@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "session-map",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A live one-page brief of a Copilot conversation: what you asked, what was decided, what is waiting for you, and a top-down map of where the conversation branched. Built only in conversations you switch on (\"open session map\" / “开脉络”). Uses your own Copilot AI credits.",
   "author": {
     "name": "weiwenlan",
