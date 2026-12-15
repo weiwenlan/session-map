@@ -73,7 +73,7 @@ copilot plugin install session-map@awesome-copilot
 | 在对话里说 | 结果 |
 |---|---|
 | 开脉络 · open session map | agent 先报第一次生成的预计花费，然后打开这段对话的开关和页面 |
-| 关脉络 · close session map | 停止更新，页面保留，照样能看 |
+| 关脉络 · close session map | 停止更新，页面服务也不再显示这段对话。文件还在，再说“开脉络”页面就回来 |
 | 脉络页怎么样了 · is the session map up to date? | 页面整理到了哪一轮，到目前花了多少 |
 | 重新整理脉络 · rebuild the session map | 先报花费，再从第 1 轮重新生成 |
 
@@ -92,11 +92,11 @@ python3 <plugin>/engine/sd.py <command> [对话 id]      （Windows：py -3 …�
 | 命令 | 作用 |
 |---|---|
 | `on [--lang zh\|en] [--tier quality\|economy]` | 打开一段对话的开关，并显示它的页面 |
-| `off` | 关掉开关；页面保留 |
+| `off` | 关掉开关：停止更新，页面不再提供（文件保留） |
 | `status` | 页面整理到哪一轮，到目前花了多少 |
 | `estimate` | 第一次生成的预计花费和用时 |
 | `url`、`open` | 打印页面地址，或直接打开 |
-| `rebuild` | 从第 1 轮重新生成 |
+| `rebuild` | 从第 1 轮重新生成（对话要开着） |
 | `serve`、`stop` | 启动或停止本地页面服务 |
 | `doctor [--model-check]` | 检查 Python、Copilot CLI、目录和服务；加 `--model-check` 时再做一次很小的模型调用 |
 
@@ -160,6 +160,7 @@ python3 <plugin>/engine/sd.py <command> [对话 id]      （Windows：py -3 …�
 - **页面服务只监听 127.0.0.1。**
   - 只响应发给 `127.0.0.1` 或 `localhost` 的请求，挡住 DNS rebinding。
   - 从不列出对话；要看某一页，得知道对话 id。
+  - 只在对话开着时提供它：页面、`#n` 背后的原始对话和生成进度，每次请求都先检查 `files/digest.on`。其他 id 一律只回“没开”，对话存不存在都是同一个回答，也不读它的任何文件。
   - 在浏览器里打开链接（`/api/open`）需要一个每次启动都会变的 token，还要求同源请求，而且只接受 `http(s)` 地址。
 - **东西存在哪**：
   - 写进对话目录的只有开关文件 `files/digest.on`。
@@ -185,8 +186,8 @@ python3 <plugin>/engine/sd.py <command> [对话 id]      （Windows：py -3 …�
 
 ## 测试
 
-- **单元测试**：`python3 tests/test_run.py`、`tests/test_flow.py`、`tests/test_writer.py` 和 `tests/test_i18n.py`。不调用模型，只需要标准库。CI 在 Linux、macOS 和 Windows 上跑。
-- **端到端**：`python3 tests/smoke.py [--acp]` 在临时的 Copilot home 里跑：安装、为一段 fixture 对话做第一次生成，再用三轮真实对话检查 hook 门控。大约花 250–350 credits。
+- **单元测试**：`python3 tests/test_run.py`、`tests/test_flow.py`、`tests/test_writer.py`、`tests/test_i18n.py` 和 `tests/test_server.py`（在真实的本地服务上检查页面服务的开关门控）。不调用模型，只需要标准库。CI 在 Linux、macOS 和 Windows 上跑。
+- **端到端**：`python3 tests/smoke.py [--acp]` 在临时的 Copilot home 里跑：安装、为一段 fixture 对话做第一次生成，再用三轮真实对话检查 hook 和页面服务的门控。大约花 250–350 credits。
 
 ## 卸载
 

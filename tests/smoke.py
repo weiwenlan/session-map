@@ -7,8 +7,9 @@
 2. copies a fixture conversation in, switches it on with sd.py (the skill's command), waits for the first build and
    checks the page answers 200 with its data;
 3. hook gate with real turns (`copilot -p`, the plugin's agentStop hook runs as installed):
-   a conversation not switched on -> the hook logs on=False and nothing is built;
-   switched on -> the next turn's hook builds the page; one more turn -> an incremental update;
+   a conversation not switched on -> the hook logs on=False, nothing is built, and the page server shows neither a
+   page nor its turns; switched on -> the next turn's hook builds the page; one more turn -> an incremental update;
+   switched off again -> the page and its turns are no longer served;
 4. stops the page server (the scratch home is deleted unless --keep).
 Prints a JSON report (and writes it to --report).
 """
@@ -214,6 +215,12 @@ def main():
         log = (data / "plugin.log").read_text(encoding="utf-8") if (data / "plugin.log").exists() else ""
         check("hook fired, conversation off -> nothing", f"hook: sid={s} on=False" in log and not (data / "sessions" / s / "cache" / "meta.json").exists(),
               [l for l in log.splitlines() if s in l][-2:])
+        sh(py + [sd, "serve"], env, timeout=120)
+        port = json.loads((data / "server.json").read_text(encoding="utf-8")).get("port")
+        code, _ = get(f"http://127.0.0.1:{port}/api/session?s={s}")
+        code2, body2 = get(f"http://127.0.0.1:{port}/?s={s}")
+        check("conversation off -> server shows neither its turns nor a page", code == 403 and code2 == 200 and "vegetable" not in body2
+              and 'id="alt-data"' not in body2, f"/api/session {code}, / {code2} {len(body2)} bytes")
         mk = home / "session-state" / s / "files" / "digest.on"
         mk.parent.mkdir(parents=True, exist_ok=True)
         mk.write_text("tier=economy\n", encoding="utf-8")
@@ -239,6 +246,13 @@ def main():
         if port:
             code, body = get(f"http://127.0.0.1:{port}/?s={s}")
             check("hook-built page 200 with data", code == 200 and 'id="alt-data"' in body, f"{code} {len(body)} bytes")
+            code, body = get(f"http://127.0.0.1:{port}/api/session?s={s}")
+            check("conversation on -> /api/session has its turns", code == 200 and "vegetable" in body, f"{code} {len(body)} bytes")
+            sh(py + [sd, "off", s], env)
+            code, _ = get(f"http://127.0.0.1:{port}/api/session?s={s}")
+            code2, body2 = get(f"http://127.0.0.1:{port}/?s={s}")
+            check("switched off again -> page and turns no longer served", code == 403 and code2 == 200 and 'id="alt-data"' not in body2,
+                  f"/api/session {code}, / {code2} {len(body2)} bytes")
         rep["turn_spend_note"] = "the three conversation turns themselves (claude-haiku-4.5) cost about 2-3 credits each"
         rep["turn_mode"] = "acp" if acp else "prompt (-p)"
         if acp:

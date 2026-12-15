@@ -73,7 +73,7 @@ Check with `copilot plugin list`. Copilot CLI shows a deprecation warning for di
 | Say in a conversation | What happens |
 |---|---|
 | open session map · 开脉络 | The agent first tells you what the first build will cost. Then it switches this conversation on and opens the page. |
-| close session map · 关脉络 | Updates stop. The page stays readable. |
+| close session map · 关脉络 | Updates stop, and the page server stops showing this conversation. Its files stay; open session map brings the page back. |
 | is the session map up to date? · 脉络页怎么样了 | How far the page is and what it has cost so far. |
 | rebuild the session map · 重新整理脉络 | Builds the page again from the first turn, after telling you the cost. |
 
@@ -92,11 +92,11 @@ python3 <plugin>/engine/sd.py <command> [conversation id]      (Windows: py -3 �
 | Command | What it does |
 |---|---|
 | `on [--lang zh\|en] [--tier quality\|economy]` | Switch a conversation on and show its page |
-| `off` | Switch it off; the page stays |
+| `off` | Switch it off: updates stop and the page is no longer served (its files stay) |
 | `status` | How far the page is, and its cost so far |
 | `estimate` | Expected cost and time of the first build |
 | `url`, `open` | Print the page address, or open it |
-| `rebuild` | Build the page again from turn 1 |
+| `rebuild` | Build the page again from turn 1 (the conversation must be switched on) |
 | `serve`, `stop` | Start or stop the local page server |
 | `doctor [--model-check]` | Check Python, the Copilot CLI, folders and the server; with `--model-check`, also make one tiny model call |
 
@@ -160,6 +160,7 @@ The prompts themselves are written in Chinese; see [docs/PROMPTS.md](docs/PROMPT
 - **The page server listens on 127.0.0.1 only.**
   - It answers only requests addressed to `127.0.0.1` or `localhost`, which blocks DNS rebinding.
   - It never lists conversations; a page needs the conversation id.
+  - It serves a conversation only while it is switched on: the page, the original turns behind `#n` and the build status each check `files/digest.on` on every request. For any other id it answers only "not switched on", the same whether or not that conversation exists, and reads none of its files.
   - Opening a link in your browser (`/api/open`) needs a token that changes every time the server starts, plus a same-origin request, and it accepts only `http(s)` URLs.
 - **Where things are stored**:
   - The only file written into a conversation's folder is the switch, `files/digest.on`.
@@ -185,8 +186,8 @@ Known limits:
 
 ## Tests
 
-- **Unit tests**: `python3 tests/test_run.py`, `tests/test_flow.py`, `tests/test_writer.py` and `tests/test_i18n.py`. They make no model calls and need only the standard library. CI runs them on Linux, macOS and Windows.
-- **End to end**: `python3 tests/smoke.py [--acp]` runs in a scratch Copilot home: install, a first build of a fixture conversation, and the hook gate with three real turns. It costs about 250–350 credits.
+- **Unit tests**: `python3 tests/test_run.py`, `tests/test_flow.py`, `tests/test_writer.py`, `tests/test_i18n.py` and `tests/test_server.py` (the page server's switch-on gate, on a real local server). They make no model calls and need only the standard library. CI runs them on Linux, macOS and Windows.
+- **End to end**: `python3 tests/smoke.py [--acp]` runs in a scratch Copilot home: install, a first build of a fixture conversation, and the hook and page-server gates with three real turns. It costs about 250–350 credits.
 
 ## Uninstall
 

@@ -30,6 +30,7 @@ jobs:
           python tests/test_flow.py
           python tests/test_writer.py
           python tests/test_i18n.py
+          python tests/test_server.py
   manifest:
     runs-on: ubuntu-latest
     steps:

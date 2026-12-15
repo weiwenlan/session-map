@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 — 2026-12-15
+
+A security fix for the local page server, from the maintainer review of [github/awesome-copilot#6947](https://github.com/github/awesome-copilot/issues/6947). The prompts, the build pipeline and the hook are unchanged.
+
+- Fixed: `/api/session` returned the original turns of any conversation whose id was known, whether or not it was switched on. The `files/digest.on` switch gated the hook and the builder, but not this route. Now every route that answers about a conversation (its page at `/`, its original turns at `/api/session`, its build status at `/api/status`) checks the switch first, on every request. For any other id the server answers only "not switched on", the same whether or not the conversation exists, and reads none of its files.
+- Changed: after you switch a conversation off ("close session map"), its page is no longer served. Its files stay in `<COPILOT_HOME>/session-map/sessions/<id>/`, and switching on again brings the page back.
+- Changed: `sd.py rebuild` needs the conversation to be switched on, so it never spends credits on a page the server would not show.
+- Changed: the "not switched on" notice takes its language from the `language` setting or from your browser, because the server no longer reads the conversation to pick one.
+- Tests: `tests/test_server.py` runs the real server on a scratch home. A conversation that is not switched on gets nothing from any route, and its conversation file is never read; one that is switched on works as before; removing or restoring the switch takes effect on the next request. CI runs it on Linux, macOS and Windows. `tests/smoke.py` checks the same gate against a real, model-built page.
+
 ## 0.1.1 — 2026-12-07
 
 A release for first-time visitors, plus two small display fixes in the page template. The prompts, the build pipeline and the hook are unchanged.

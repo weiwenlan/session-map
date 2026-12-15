@@ -2,11 +2,11 @@
 """Command-line helper for session-map: what the skill runs, and what you can run yourself.
 
     python sd.py on [sid] [--lang zh|en] [--tier quality|economy] [--no-open]   switch a conversation on, show its page
-    python sd.py off [sid]                     switch it off (the page stays, it just stops updating)
+    python sd.py off [sid]                     switch it off (updates stop; the page is no longer served, its files stay)
     python sd.py status [sid]                  where the page is and what it cost so far
     python sd.py estimate [sid]                expected cost and time of the first build
     python sd.py url [sid] | open [sid]        print the page address | open it in the system browser
-    python sd.py rebuild [sid] [--tier ...]    build the page again from turn 1
+    python sd.py rebuild [sid] [--tier ...]    build the page again from turn 1 (switched-on conversations only)
     python sd.py serve | stop                  start | stop the local page server
     python sd.py doctor [--model-check]        check Python, the Copilot CLI, folders, server (and one tiny model call)
 
@@ -175,6 +175,8 @@ def cmd_estimate(a):
 
 def cmd_rebuild(a):
     sid = _sid(a)
+    if not core.is_on(sid):   # the server would not show the result: spend nothing
+        raise SystemExit("session-map: this conversation is switched off, so its page is not served; switch it on first (sd.py on)")
     lock = core.cache_dir(sid) / "run.lock"
     if lock.exists() and time.time() - lock.stat().st_mtime < 1800:
         raise SystemExit("session-map: an update of this page is running; try again when it finishes")

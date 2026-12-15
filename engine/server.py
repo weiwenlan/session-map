@@ -4,6 +4,9 @@
     python server.py [--port N]          (normally started in the background by sd.py / hook.py)
 
 - Listens on 127.0.0.1 only and answers only requests addressed to 127.0.0.1 / localhost (no DNS rebinding).
+- Serves a conversation only while it is switched on (session-state/<id>/files/digest.on), checked on every request:
+  for any other id, its page ("/"), its original turns (/api/session) and its build status (/api/status) all say only
+  "not switched on", the same whether or not the conversation exists, and none of its files are read.
 - Port: --port, else the "port" setting (47862). A port taken by something else is skipped and the next one is
   tried (up to 20); a port that already runs this server for the same Copilot home is reused. The port in use,
   the process id and the version are written to <data>/server.json, which is how sd.py finds the page.
@@ -72,6 +75,8 @@ def kick(sid):
 
 
 def status(sid):
+    if not core.is_on(sid):   # nothing about a conversation that is not switched on, not even whether it exists
+        return {"sid": sid, "on": False, "page": False}
     d = core.session_dir(sid)
     done = core.done_turns(sid) if d else []
     log = core.out_dir(sid) / "run.log"
@@ -112,19 +117,28 @@ WAIT = {
 }
 
 
-def wait_html(sid):
+def notice_lang(accept):
+    """Language of the "not switched on" notice, chosen without reading the conversation: the "language" setting, else
+    the browser's first language (Accept-Language)."""
+    cfg = str(core.settings().get("language") or "auto").lower()
+    if cfg in ("zh", "en"):
+        return cfg
+    return "zh" if (accept or "").split(",")[0].strip().lower().startswith("zh") else "en"
+
+
+def wait_html(sid, accept=""):
     st = status(sid)
-    d = core.session_dir(sid)
-    lang = core.lang_for(sid, core.parse_turns(d / "events.jsonl")) if d else "en"
+    d = core.session_dir(sid) if st["on"] else None
+    lang = core.lang_for(sid, core.parse_turns(d / "events.jsonl")) if d else notice_lang(accept)
     w = WAIT[lang]
-    msg = w["gone"] if not st["exists"] else w["off"] if not st["on"] else w["failed"] if st["error"] else w["building"]
+    msg = w["off"] if not st["on"] else w["gone"] if not st["exists"] else w["failed"] if st["error"] else w["building"]
     esc = lambda s: str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     detail = ""
     if st["on"] and not st["error"]:
         detail = f'<p>{esc(w["first"])}</p><p class="m" id="m">{st["credits"]} credits {esc(w["spent"])} · {st["calls"]} {esc(w["calls"])}</p>'
         if not st["running"] and not st["calls"]:
             detail += f'<p class="m">{esc(w["waiting"])}</p>'
-    elif st["error"]:
+    elif st["on"]:
         detail = f'<pre>{esc(st["error"][-500:])}</pre>'
     return f"""<!doctype html><html lang="{'zh-CN' if lang == 'zh' else 'en'}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(w['title'])}</title>
@@ -223,9 +237,9 @@ class H(BaseHTTPRequestHandler):
             if not core.SID_RE.match(sid):
                 return self.send(400, "<!doctype html><meta charset=utf-8><p>?s=&lt;conversation id&gt;</p>", "text/html; charset=utf-8")
             kick(sid)                                  # an open page polls "/": catch it up if new turns finished
-            if core.page_path(sid).is_file():
+            if core.is_on(sid) and core.page_path(sid).is_file():
                 return self.send(200, page_html(sid), "text/html; charset=utf-8")
-            return self.send(200, wait_html(sid), "text/html; charset=utf-8")
+            return self.send(200, wait_html(sid, self.headers.get("Accept-Language")), "text/html; charset=utf-8")
         if u.path == "/api/ping":
             return self.j(200, {"app": core.APP, "version": core.VERSION, "home": str(core.HOME_DIR), "pid": os.getpid()})
         if u.path == "/api/status":
@@ -233,6 +247,10 @@ class H(BaseHTTPRequestHandler):
                 return self.j(400, {"error": "bad id"})
             return self.j(200, status(sid))
         if u.path == "/api/session":
+            if not core.SID_RE.match(sid):
+                return self.j(400, {"error": "bad id"})
+            if not core.is_on(sid):
+                return self.j(403, {"error": "not switched on"})
             d = core.session_dir(sid)
             if not d:
                 return self.j(404, {"error": "conversation not found"})

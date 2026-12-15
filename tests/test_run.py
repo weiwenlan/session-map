@@ -107,6 +107,24 @@ class OptIn(unittest.TestCase):
         finally:
             R.step, sys.argv = old
 
+    def test_rebuild_needs_the_switch(self):
+        """sd.py rebuild of a switched-off conversation deletes nothing and starts nothing: the server would not show it."""
+        import sd
+        (core.STATE / SID / "files").mkdir(parents=True, exist_ok=True)
+        (core.STATE / SID / "events.jsonl").write_text("", encoding="utf-8")
+        core.marker(SID).unlink(missing_ok=True)
+        keep = core.cache_dir(SID) / "meta.json"
+        keep.parent.mkdir(parents=True, exist_ok=True)
+        keep.write_text("{}", encoding="utf-8")
+        old, seen = core.spawn, []
+        core.spawn = lambda *a, **kw: seen.append(a)
+        try:
+            with self.assertRaises(SystemExit):
+                sd.cmd_rebuild(SimpleNamespace(sid=SID, tier=None))
+        finally:
+            core.spawn = old
+        self.assertEqual((seen, keep.exists()), ([], True))
+
 
 if __name__ == "__main__":
     unittest.main()

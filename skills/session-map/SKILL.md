@@ -30,14 +30,14 @@ It finds the current conversation by itself (`COPILOT_AGENT_SESSION_ID`). If you
 
 ## Close: 关脉络 / close session map
 
-Run `sm.py off`. The page stays readable but no longer updates or costs anything.
+Run `sm.py off`. Updates stop and nothing more is spent. The page server also stops showing this conversation (its page and its original turns); the files stay, and 开脉络 / open session map brings the page back.
 
 ## Other requests
 
 | User says | Run |
 |---|---|
 | 脉络页怎么样了 / is the map up to date | `sm.py status`, then report `turns_done` vs `page_through`, `running`, `credits_total` |
-| 重新整理脉络 / rebuild the session map | Run `sm.py estimate` and confirm the cost first. Then run `sm.py rebuild` (add `--tier economy` if chosen). |
+| 重新整理脉络 / rebuild the session map | Run `sm.py estimate` and confirm the cost first. Then run `sm.py rebuild` (add `--tier economy` if chosen). It works only while the conversation is switched on; if it is off, offer to switch it on first. |
 | 地址 / where is the page | `sm.py url` |
 | Something fails | `sm.py doctor`, then show the user the lines marked `BAD` |
 
@@ -46,5 +46,5 @@ Run `sm.py off`. The page stays readable but no longer updates or costs anything
 - **Cost:** model calls run through the user's own Copilot CLI and use their plan's credits.
 - **Privacy:**
   - the conversation text is sent to Copilot's model again to write the page;
-  - the page is served only on 127.0.0.1;
+  - the page is served only on 127.0.0.1, and only while the conversation is switched on;
   - everything is stored under `<COPILOT_HOME>/session-map/`.
