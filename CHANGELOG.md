@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 — 2026-12-27
+
+- Added: the page marks what is new or changed since you last looked (green "New", amber "Changed"), with a count at the top and "Mark all as read". It remembers what you saw in this browser only; nothing is sent anywhere and no model call is added. The automatic refresh never clears the marks.
+- Added: every step on the conversation map has "Ask about this step", which copies a sentence you can paste back to the AI. Nothing is sent for you.
+- Fixed: a build no longer fails when the model quotes a phrase with plain `"` inside a JSON string, which is common in Chinese prose; the reply is repaired before a retry is spent. A reply that still cannot be read is kept in `<COPILOT_HOME>/session-map/failed/` (the newest 20), and the retry tells the model where its JSON broke.
+
 ## 0.1.2 — 2026-12-15
 
 A security fix for the local page server, from the maintainer review of [github/awesome-copilot#6947](https://github.com/github/awesome-copilot/issues/6947). The prompts, the build pipeline and the hook are unchanged.

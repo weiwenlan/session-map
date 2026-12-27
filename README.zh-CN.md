@@ -165,6 +165,8 @@ python3 <plugin>/engine/sd.py <command> [对话 id]      （Windows：py -3 …�
 - **东西存在哪**：
   - 写进对话目录的只有开关文件 `files/digest.on`。
   - 页面、缓存、日志和单独的模型 home 都在 `<COPILOT_HOME>/session-map/`。
+  - 读不出来的模型回复会留在 `<COPILOT_HOME>/session-map/failed/` 方便排查（只留最新 20 份），里面有对话内容。
+  - 页面上“新 / 已变”标记用到的“你看过什么”，只存在那个浏览器的本地存储里。
   - 创建单独的 home 时，只复制你的登录名，从不复制 token。
   - 每次模型调用自己的 session 目录，调用结束就删掉。
 - **不会递归。** 模型调用带 `SESSION_MAP_CHILD=1`，插件的 hook 在那里什么都不做。在单独的 home 里，插件根本不会加载。

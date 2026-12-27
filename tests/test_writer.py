@@ -2,6 +2,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engine"))
 import llm  # noqa: E402
@@ -16,6 +17,27 @@ class ParseJson(unittest.TestCase):
     def test_broken_json_still_raises(self):
         with self.assertRaises(ValueError):
             llm.parse_json('{"keep": [1, 2,, ]}')
+
+    def test_unescaped_quotes_inside_chinese_prose_are_repaired(self):
+        out = '```json\n{"todo": "说"开脉络"就能打开", "tags": ["a", "b"], "n": {"k": "x"}}\n```'
+        self.assertEqual(llm.parse_json(out), {"todo": '说"开脉络"就能打开', "tags": ["a", "b"], "n": {"k": "x"}})
+
+    def test_error_names_the_place_it_broke(self):
+        with self.assertRaises(ValueError) as c:
+            llm.parse_json('{"a": 1 "b": 2}')
+        self.assertIn("near", str(c.exception))
+
+    def test_failed_reply_is_kept_and_pruned(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(llm.core, "DATA", Path(d)), \
+                mock.patch.object(llm, "FAILED_KEEP", 2), \
+                mock.patch.object(llm, "run", return_value=("not json", 1.0, 0.1, "m")):
+            for _ in range(3):
+                with self.assertRaises(ValueError):
+                    llm.call_json("p", tag="extract-asks", retries=0)
+            kept = list((Path(d) / "failed").glob("*.txt"))
+            self.assertEqual(len(kept), 2)
+            self.assertEqual(kept[0].read_text(encoding="utf-8"), "not json")
 
 
 class Points(unittest.TestCase):

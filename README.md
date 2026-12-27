@@ -165,6 +165,8 @@ The prompts themselves are written in Chinese; see [docs/PROMPTS.md](docs/PROMPT
 - **Where things are stored**:
   - The only file written into a conversation's folder is the switch, `files/digest.on`.
   - Pages, caches, logs and the separate model home are in `<COPILOT_HOME>/session-map/`.
+  - A model reply that could not be read is kept in `<COPILOT_HOME>/session-map/failed/` for diagnosis (the newest 20). It contains text from the conversation.
+  - What you have already seen on a page (for the New / Changed marks) is kept in that browser's local storage only.
   - When the separate home is created, only your login name is copied into it, never a token.
   - Each model call's own session folder is deleted when the call ends.
 - **No recursion.** Model calls run with `SESSION_MAP_CHILD=1`, and the plugin's hook does nothing there. In the separate home the plugin is not even loaded.

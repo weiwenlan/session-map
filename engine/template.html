@@ -64,7 +64,7 @@ h1{font-size:21px;line-height:1.42;margin:0 0 7px;font-weight:700;letter-spacing
 .now .nw{font-size:13px;font-weight:700;color:var(--accent)}
 .chip.say .v::before{content:"› ";color:var(--accent);font-weight:700}
 .now .np{display:block}
-.now .np .lab{font-size:11.5px}
+.now .np .lab{font-size:11.5px;color:var(--muted)}
 .now .use{margin:3px 0 0}
 /* 现在: background runs, stale note */
 .now .stale{margin-left:auto;font-size:11.5px;color:var(--soft);font-weight:400}
@@ -74,7 +74,7 @@ h1{font-size:21px;line-height:1.42;margin:0 0 7px;font-weight:700;letter-spacing
 .now .ptr{margin-top:5px;padding-top:5px;border-top:1px dashed var(--accent-line)}
 .now .ptr a.tref{font-weight:650}
 .now .ptr .due{font-family:var(--mono);font-size:12px;color:var(--accent);margin-left:6px;white-space:nowrap}
-.now .ptr .cnt{font-size:12px;color:var(--soft);margin-left:6px;white-space:nowrap}
+.now .ptr .cnt{font-size:12px;color:var(--muted);margin-left:6px;white-space:nowrap}
 .bg{margin:8px 0 0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .bg .bh{margin:0 0 3px;font-size:12px;color:var(--muted);font-weight:600;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
 .bg .bh .c{font-family:var(--mono);font-weight:400;color:var(--soft)}
@@ -146,6 +146,21 @@ nav.jump a{font-size:12.5px;text-decoration:none;color:var(--muted);border:1px s
 nav.jump a:hover{color:var(--accent);border-color:var(--accent-line)}
 nav.jump b{font-family:var(--mono);font-weight:500;color:var(--soft);margin-left:4px;font-size:11px}
 nav.jump .evhint{font-size:11.5px;color:var(--soft);align-self:center;margin-left:2px}
+/* 自上次查看: keep the cue quiet; the left rule is the primary signal, the badge is secondary. */
+.viewed-status{display:flex;align-items:center;gap:8px;margin:8px 0 11px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--muted);font-size:11.5px;line-height:1.45}
+.viewed-status .vsc{min-width:0;flex:1}
+.viewed-status[hidden]{display:none}
+.viewed-status button{flex:none;padding:2px 7px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:11px;line-height:1.4}
+.viewed-status button:hover:not(:disabled){color:var(--accent);border-color:var(--accent-line)}
+.viewed-status button:disabled{cursor:default;color:var(--muted);opacity:1}
+[data-view-mark]{box-shadow:inset 3px 0 0 var(--view-mark)}
+[data-view-mark]:not(.ft-n):not(.ft-leaf){position:relative}
+.view-fresh{--view-mark:var(--ok);--view-mark-bg:var(--ok-soft)}
+.view-changed{--view-mark:var(--warn);--view-mark-bg:var(--warn-soft)}
+[data-view-mark]:not(.ft-leaf)::after{content:attr(data-view-label);position:absolute;top:3px;right:4px;padding:0 4px;border-radius:4px;background:var(--view-mark-bg);color:var(--view-mark);font-family:var(--font);font-size:9.5px;font-weight:650;line-height:16px;pointer-events:none}
+.ft-n[data-view-mark]::after,.fl-chip[data-view-mark]::after{top:-8px;right:-4px}
+.kn[data-view-mark]::after{top:-8px;right:8px}
+.fl-chip[data-view-mark]{position:relative}
 /* modules */
 .module{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 13px 10px;margin:0 0 14px;scroll-margin-top:16px}
 @media (min-width:600px){.module{padding:19px 20px 12px}}
@@ -472,7 +487,7 @@ const I18N={
     researchSources:'调研来源',raw:'原样',fromSubtask:'子任务查到的',more:'细节',original:'原文',noOriginal:'原文暂时读不到（服务没开？）',
     youAsk:'你问：',laterChanged:'后来改成：',in:'在',decided:'定了',why:'为什么',cost:'代价',dropped:'放弃了',toDo:'要你做',seeDecision:'见决定',seeTodo:'见要你做',
     options:'AI 当时给的选项',saidAlso:'这一步里你还说过',offer:'AI 当时提过',unspokenBranch:'没聊的分支',thisStep:'这一步还有',
-    doAfter:'办完可以对 AI 说',decideAfter:'定了可以对 AI 说',copyAndPaste:'点一下复制，粘贴给 AI',copied:'已复制：',copyFailed:'复制失败，请手动选中',
+    doAfter:'办完可以对 AI 说',decideAfter:'定了可以对 AI 说',askStep:'追问这一步',copyAndPaste:'点一下复制，粘贴给 AI',copied:'已复制：',copyFailed:'复制失败，请手动选中',
     now:'现在',when:'什么时候',where:'去哪看',youToDo:'你要做',toDoNav:'要你做',toDoCount:'要你做的共 {n} 件',background:'后台还在跑',backgroundNote:'不用你管，回来查一眼就行',
     moreBackground:'还有 {n} 个后台任务',nowCanCheck:'现在可以查了',overdue:'已过期，先确认',howCheck:'怎么查',
     handoff:'交接简报',organizedThrough:'整理到第 {n} 轮',conversationThrough:'（对话已到第 {n} 轮）',copySession:'复制完整 session ID（在 Copilot 里接着这段对话用）',
@@ -494,7 +509,8 @@ const I18N={
     materialsTotal:'共 {items}',materialsLink:'个链接',materialsTable:'张表',materialsFile:'个文件',materialsResearch:'个调研来源',
     spend:'这段对话的 AI 花费：',spendAt:'本对话累计，截至 {at}；不含它另开的 session，也不含整理本页的花费',
     spendDetails:'整理本页的花费和重新生成',generated:'生成：',buildCost:'整理这一版花了 {n} credits（累计 {total}），和上面的对话花费分开算。',
-    regenerate:'重新生成：',reading:' · 正在读',backBottom:'回到底部',sectionRead:'正在读：',closed:'已关闭',
+    regenerate:'重新生成：',reading:' · 正在读',sinceLastView:'自上次查看：{fresh} 新 · {changed} 已变',markRead:'全部标为已读',markNew:'新',markChanged:'已变',
+    backBottom:'回到底部',sectionRead:'正在读：',closed:'已关闭',
     enum:{
       todo:{'拍板':'拍板','答复':'答复','确认':'确认','去办':'去办'},
       status:{'已预订':'已预订','已付款':'已付款','已购买':'已购买','已完成':'已完成','已决定（未预订）':'已决定（未预订）','已决定（未购买）':'已决定（未购买）','未办':'未办','待查':'待查','不需要':'不需要'},
@@ -512,7 +528,7 @@ const I18N={
     researchSources:'Research sources',raw:'raw',fromSubtask:'from a subtask',more:'details',original:'Original',noOriginal:'Original text is unavailable (is the service running?)',
     youAsk:'You asked:',laterChanged:'Later changed to:',in:'In',decided:'Decided',why:'Why',cost:'Trade-off',dropped:'Dropped',toDo:'To do',seeDecision:'See decision',seeTodo:'See to-do',
     options:'Options AI offered',saidAlso:'You also said in this step',offer:'AI offered',unspokenBranch:'Unpursued branch',thisStep:'This step has',
-    doAfter:'Say this to AI when done',decideAfter:'Say this to AI after choosing',copyAndPaste:'Click to copy and paste to AI',copied:'Copied: ',copyFailed:'Copy failed; select it manually',
+    doAfter:'Say this to AI when done',decideAfter:'Say this to AI after choosing',askStep:'Ask about this step',copyAndPaste:'Click to copy and paste to AI',copied:'Copied: ',copyFailed:'Copy failed; select it manually',
     now:'Now',when:'When',where:'Where to look',youToDo:'Next task',toDoNav:'To do',toDoCount:'{n} task{s}',background:'Running in the background',backgroundNote:'Nothing for you to do; check back later',
     moreBackground:'{n} more background task{s}',nowCanCheck:'Ready to check now',overdue:'overdue — check first',howCheck:'How to check',
     handoff:'Handoff brief',organizedThrough:'organized through turn {n}',conversationThrough:'(conversation is at turn {n})',copySession:'Copy the full session ID (to continue in Copilot)',
@@ -534,7 +550,8 @@ const I18N={
     materialsTotal:'{items}',materialsLink:'link{s}',materialsTable:'table{s}',materialsFile:'file{s}',materialsResearch:'research source{s}',
     spend:'AI spend for this conversation: ',spendAt:'conversation total as of {at}; excludes other sessions and this page build',
     spendDetails:'Build cost and regeneration',generated:'Generated: ',buildCost:'This build used {n} credits ({total} cumulative), separate from the conversation spend.',
-    regenerate:'Regenerate: ',reading:' · reading',backBottom:'Back to bottom',sectionRead:'Reading: ',closed:'Closed',
+    regenerate:'Regenerate: ',reading:' · reading',sinceLastView:'Since your last view: {fresh} new · {changed} changed',markRead:'Mark all as read',markNew:'New',markChanged:'Changed',
+    backBottom:'Back to bottom',sectionRead:'Reading: ',closed:'Closed',
     enum:{
       todo:{'拍板':'Choose','答复':'Reply','确认':'Confirm','去办':'Do it'},
       status:{'已预订':'Booked','已付款':'Paid','已购买':'Purchased','已完成':'Done','已决定（未预订）':'Decided (not booked)','已决定（未购买）':'Decided (not purchased)','未办':'Not done','待查':'Check','不需要':'Not needed'},
@@ -572,6 +589,60 @@ const qs=new URLSearchParams(location.search);
 const mq=matchMedia('(prefers-color-scheme: dark)');
 const theme=()=>qs.get('theme')||(mq.matches?'dark':'light');
 document.documentElement.dataset.theme=theme();
+const VIEWED_KEY=`session-map:viewed:v1:${sid}`;
+const viewed={baseline:(()=>{try{const x=JSON.parse(localStorage.getItem(VIEWED_KEY)||'');return x&&x.items&&typeof x.items==='object'?x.items:null}catch(_){return null}})(),current:{},fresh:0,changed:0};
+const hashView=s=>{let h=2166136261;for(const ch of String(s??'')){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(16)};
+const saveViewed=s=>{try{localStorage.setItem(VIEWED_KEY,JSON.stringify({version:1,items:s}))}catch(_){}};
+function viewVisible(el){
+  if(!el||el.hidden||!el.getClientRects().length)return false;
+  for(let p=el.parentElement;p&&p.id!=='page';p=p.parentElement){
+    if(p.hidden||(p.matches&&p.matches('details:not([open])')))return false;
+  }
+  return true;
+}
+function viewEntries(){
+  const out=new Map(),entryEls=[...document.querySelectorAll('#page .elist>li')],els=[...document.querySelectorAll('#page [data-view-id],#page [data-item][data-k],#page .ft-n[data-ft-node],#page .ft-leaf[data-ft-opt]'),...entryEls];
+  for(const el of els){
+    if(!viewVisible(el))continue;
+    const id=el.dataset.viewId||el.dataset.k&&`item:${el.dataset.k}`||`entry:${el.querySelector('[data-v]')?.dataset.v||entryEls.indexOf(el)}`;
+    if(!id)continue;
+    const text=el.dataset.viewContent??[el.textContent,el.getAttribute('title')||'',el.dataset.v||'',el.dataset.copy||''].join('\u241f');
+    let item=out.get(id);
+    if(!item){item={hash:hashView(text),elements:[]};out.set(id,item)}
+    item.elements.push(el);
+  }
+  return out;
+}
+function clearViewMarks(){
+  document.querySelectorAll('[data-view-mark]').forEach(el=>{
+    el.classList.remove('view-fresh','view-changed');
+    el.removeAttribute('data-view-mark');el.removeAttribute('data-view-label');
+  });
+}
+function updateViewedStatus(){
+  const box=document.getElementById('viewed-status');if(!box)return;
+  const b=box.querySelector('.vsc'),button=box.querySelector('[data-mark-read]');
+  const any=!!(viewed.fresh||viewed.changed);box.hidden=!any;
+  if(b)b.textContent=t('sinceLastView',{fresh:viewed.fresh,changed:viewed.changed});
+  if(button)button.disabled=!any;
+}
+function applyViewMarks(){
+  clearViewMarks();
+  const items=viewEntries(),current={};for(const [id,x] of items)current[id]=x.hash;
+  viewed.current=current;viewed.fresh=0;viewed.changed=0;
+  if(viewed.baseline!==null){
+    for(const [id,x] of items){
+      const kind=!(id in viewed.baseline)?'fresh':viewed.baseline[id]!==x.hash?'changed':'';
+      if(!kind)continue;
+      viewed[kind==='fresh'?'fresh':'changed']++;
+      for(const el of x.elements){el.classList.add('view-mark',`view-${kind}`);el.dataset.viewMark=kind;el.dataset.viewLabel=t(kind==='fresh'?'markNew':'markChanged')}
+    }
+  }else{
+    viewed.baseline=current;
+    saveViewed(current);
+  }
+  updateViewedStatus();
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let decLab={},todoLab={};
 // "[D3]" (or a run "[D4][D5]") at the end of a sentence points at decisions; "[P2]" / "[T1]" / "[K1.2]" points at
@@ -724,6 +795,14 @@ function askBody(a,i,at){
   const pts=(a.points||[]).length?`<ul class="pts">${a.points.map(p=>`<li>${withRefs(p)}</li>`).join('')}</ul>`:'';
   return `<p class="q"><span class="lab">${t('youAsk')}</span><span class="qt">${esc(a.ask)}</span>${a.ask_turn===at?'':ev([a.ask_turn],'q'+i)}</p><p class="r"><span class="to">→</span>${withRefs(a.result)}${ev((a.turns||[]).filter(n=>n!==a.ask_turn),'r'+i)}${a.superseded&&a.now?`<span class="now2">→ ${t('laterChanged')}${LANG==='en'?' ':''}${esc(a.now)}</span>`:''}</p>${pts}${figs}${uses(a.use,'')}${moreHTML(a)}`;
 }
+function stepPrompt(n,asks){
+  const bits=[n.out,...asks.flatMap(a=>[a.result,...(a.points||[])])].map(x=>String(x||'').trim()).filter(Boolean);
+  const result=[...new Set(bits)].slice(0,2).join(LANG==='en'?'; ':'；').slice(0,260);
+  const title=String(n.label||'').trim().slice(0,120),shown=result||String(n.out||'').trim().slice(0,260);
+  return LANG==='en'
+    ? `Continue from turn #${n.turn}, “${title}” (result: ${shown}), confirm this step, and tell me what to do next.`
+    : `请从第 ${n.turn} 轮「${title}」继续（结果：${shown}），确认这一步后告诉我下一步怎么做。`;
+}
 const isFolded=t=>(t.fold&&!topicOpen.has(t.id))||topicShut.has(t.id);
 function nodeDetail(n,c){
   const topic=c.F.topics[n.topic]||{},l=c.F.lines[n.line]||{};
@@ -733,6 +812,8 @@ function nodeDetail(n,c){
   const near=a=>{const L=new Set(String(n.label));let k=0;for(const ch of String(a.ask))if(L.has(ch))k++;return k};
   const asks=(n.asks||[]).map(id=>c.byA[id]).filter(Boolean).sort((x,y)=>near(y[0])-near(x[0]));
   for(const x of asks)h+=`<div class="fl-a${x[0].superseded?' old':''}">${askBody(x[0],x[1],n.turn)}</div>`;
+  const say=stepPrompt(n,asks.map(x=>x[0]));
+  h+=`<p class="use"><button type="button" class="chip cmd say" data-kind="cmd" data-v="${esc(say)}" data-copy="${esc(say)}" title="${t('copyAndPaste')}"><b class="cl">${t('askStep')}</b><span class="v">${esc(say)}</span><span class="cp">${t('copy')}</span></button></p>`;
   const decs=(n.decs||[]).map(id=>c.decBy[id]).filter(Boolean);
   if(decs.length)h+=`<ul class="fl-dl">${decs.map(d=>`<li><span class="lab">${t('decided')}${d.no?' '+esc(d.no):''}</span>${esc(d.text)}${d.why?`<span class="fl-w">${t('why')}${COLON}${esc(d.why)}</span>`:''}${d.dropped?`<span class="fl-w">${t('dropped')}：${esc(d.dropped)}</span>`:''}</li>`).join('')}</ul>`;
   if((n.todos||[]).length)h+=`<p class="fl-mg"><span class="lab">${t('toDo')}</span>${n.todos.map(k=>`<a class="dref" href="#todo-${k}" data-tref="${k}">${k}</a>`).join(LANG==='en'?', ':'、')}</p>`;
@@ -797,7 +878,7 @@ function treeLayout(c){
 function flowHTML(){
   const c=FX=flowCtx(),F=c.F;
   const open=F.open||[];
-  const chip=o=>`<button type="button" class="fl-chip" data-ft-opt="${esc(o.id)}">${esc(o.text)}<span class="fl-ct">#${o.turn}</span></button>`;
+  const chip=o=>`<button type="button" class="fl-chip" data-ft-opt="${esc(o.id)}" data-view-id="branch:${esc(o.id)}" data-view-content="${esc(JSON.stringify(o))}">${esc(o.text)}<span class="fl-ct">#${o.turn}</span></button>`;
   let top=open.filter(o=>(o.prio??2)<=1).sort((a,b)=>(a.prio??2)-(b.prio??2)||b.turn-a.turn).slice(0,6);
   if(!top.length)top=open.slice(0,4);
   const rest=open.filter(o=>!top.includes(o)),byT=[];
@@ -852,12 +933,12 @@ function drawTree(){
       if(k)ln(`M${x} ${pos[l.nodes[k-1]].m}V${p.m}`,cls+(n.gap?' gap':''));
       ln(`M${x} ${p.m}H${BL(p.col)}`,cls+' tk');
       if(now)dots.push(`<circle class="ft-pulse" cx="${x}" cy="${p.m}" r="4.5"/><circle class="ft-dot now" cx="${x}" cy="${p.m}" r="4.5"/>`);else dot(x,p.m,cls);
-      els.push(`<button type="button" class="ft-n ${cls}${now?' nw':''}${ftSel===id?' sel':''}" data-ft-node="${esc(id)}" style="left:${BL(p.col)}px;top:${p.y}px;height:${p.bh}px" title="${esc(n.label)} → ${esc(n.out)}">${now?`<span class="nwt">${t('nowMark')}</span>`:''}<span class="t">${ftLabel(n.label,n.turn)}</span></button>`);
+      els.push(`<button type="button" class="ft-n ${cls}${now?' nw':''}${ftSel===id?' sel':''}" data-ft-node="${esc(id)}" data-view-id="flow:${esc(id)}" data-view-content="${esc(JSON.stringify({label:n.label,out:n.out,turn:n.turn,edge:n.edge,options:n.options||[]}))}" style="left:${BL(p.col)}px;top:${p.y}px;height:${p.bh}px" title="${esc(n.label)} → ${esc(n.out)}">${now?`<span class="nwt">${t('nowMark')}</span>`:''}<span class="t">${ftLabel(n.label,n.turn)}</span></button>`);
       const lv=ftLeaves(n);
       if(!lv.o)return;
       const tx=BL(p.col)+4,lx=BL(p.col)+FT.LEAFX,b0=p.y+p.bh,y=b0+13;
       ln(`M${tx} ${b0}V${y-4}Q${tx} ${y} ${tx+4} ${y}H${lx}`,'o');
-      els.push(`<button type="button" class="ft-leaf" data-ft-opt="${esc(lv.o.id)}" style="left:${lx}px;top:${b0+4}px;height:${lv.two?34:20}px" title="${t('unspoken')}: ${esc(lv.o.text)} (#${lv.o.turn})${lv.more?`, ${t('thisStep')} ${lv.more} ${LANG==='en'?'more unpursued branches':'个没聊'}`:''}">${ftWords(lv.o.text)}${lv.more?`<span class="mc">+${lv.more}</span>`:''}</button>`);
+      els.push(`<button type="button" class="ft-leaf" data-ft-opt="${esc(lv.o.id)}" data-view-id="branch:${esc(lv.o.id)}" data-view-content="${esc(JSON.stringify(lv.o))}" style="left:${lx}px;top:${b0+4}px;height:${lv.two?34:20}px" title="${t('unspoken')}: ${esc(lv.o.text)} (#${lv.o.turn})${lv.more?`, ${t('thisStep')} ${lv.more} ${LANG==='en'?'more unpursued branches':'个没聊'}`:''}">${ftWords(lv.o.text)}${lv.more?`<span class="mc">+${lv.more}</span>`:''}</button>`);
     });
   }
   const cv=wrap.querySelector('.ft-cv'),W=Math.max(lay.W+2*FT.PAD-8,TL(r0.col)+250);
@@ -1038,7 +1119,7 @@ function ftAfterRender(){   // after every render (also the live one): draw, kee
 
 /* ---------- the page ---------- */
 function askLi(a,i,cls=''){
-  return `<li class="${cls}" id="ask-${esc(a.id)}" data-f="pt" data-k="a-${esc(a.id)}">${askBody(a,i)}</li>`;
+  return `<li class="${cls}" id="ask-${esc(a.id)}" data-f="pt" data-k="a-${esc(a.id)}" data-view-id="ask:${esc(a.id)}">${askBody(a,i)}</li>`;
 }
 function stCls(s){return /已预订|已付款|已购买|已完成/.test(s)?'st-ok':/已决定/.test(s)?'st-plan':/不需要/.test(s)?'st-na':'st-todo'}
 const TODAY=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
@@ -1050,12 +1131,12 @@ function todoLi(item){
   const opts=(item.options||[]).length?`<ul class="opts">${item.options.map(o=>`<li><b>${esc(o.opt)}</b>${LANG==='en'?': ': '：'}${esc(o.cost)}</li>`).join('')}</ul>`:'';
   const parts=(item.parts||[]).length?`<ul class="parts">${item.parts.map(x=>`<li>${esc(x.text)}${x.rec?`<span class="prec">${LANG==='en'?'Advice: ':'建议：'}${esc(x.rec)}</span>`:''}</li>`).join('')}</ul>`:'';
   const say=item.say&&!item.sayUp?`<p class="use"><button type="button" class="chip cmd say" data-kind="cmd" data-v="${esc(item.say)}" data-copy="${esc(item.say)}" title="${t('copyAndPaste')}"><b class="cl">${item.kind==='去办'||item.kind==='确认'?t('doAfter'):t('decideAfter')}</b><span class="v">${esc(item.say)}</span></button></p>`:'';
-  return `<li id="todo-${item.no}" data-f="pt" data-todo="1" data-k="q-${esc(item.id)}"><span class="no">${item.no}</span><div class="tb"><p class="t">${badge}${withRefs(item.text)}${st}${ev(item.turns,'q'+item.id)}</p>${
+  return `<li id="todo-${item.no}" data-f="pt" data-todo="1" data-k="q-${esc(item.id)}" data-view-id="todo:${esc(item.id)}"><span class="no">${item.no}</span><div class="tb"><p class="t">${badge}${withRefs(item.text)}${st}${ev(item.turns,'q'+item.id)}</p>${
     item.rec?`<p class="rec"><span class="lab">${LANG==='en'?'Advice':'建议'}</span>${withRefs(item.rec)}</p>`:''}${opts}${item.why?`<p class="why"><span class="lab">${t('why')}</span>${esc(item.why)}</p>`:''}${
     item.how?`<p class="how"><span class="lab">${LANG==='en'?'How':'怎么做'}</span>${esc(item.how)}</p>`:''}${item.note?`<p class="note">${esc(item.note)}</p>`:''}${parts}${uses(item.use,'')}${say}</div></li>`;
 }
 function doneLi(r){
-  return `<li class="done" data-f="pt" data-k="q-${esc(r.id)}"><span class="no">✓</span><div class="tb"><p class="t">${esc(r.text)}<span class="st ${stCls(r.status)}">${esc(enumLabel('status',r.status))}</span>${ev(r.turns,'q'+r.id)}</p>${r.note?`<p class="note">${esc(r.note)}</p>`:''}</div></li>`;
+  return `<li class="done" data-f="pt" data-k="q-${esc(r.id)}" data-view-id="todo:${esc(r.id)}"><span class="no">✓</span><div class="tb"><p class="t">${esc(r.text)}<span class="st ${stCls(r.status)}">${esc(enumLabel('status',r.status))}</span>${ev(r.turns,'q'+r.id)}</p>${r.note?`<p class="note">${esc(r.note)}</p>`:''}</div></li>`;
 }
 function render(){
   const asks=P.asks||[],dec=P.decisions||[],dmore=P.decisions_more||[],dmin=P.decisions_minor||[],dold=P.decisions_old||[],outs=P.outputs||[],entry=P.entry||[],
@@ -1086,19 +1167,21 @@ function render(){
   if(first&&first.say)first.sayUp=true;
   const ptr=first?`<span class="np ptr"><span class="lab">${t('youToDo')}</span><a class="tref" href="#todo-${first.no}" data-tref="${first.no}">${first.no}. ${esc(short(first.text))}</a>${fd?(fd[0]==='ASAP'?`<span class="due">${t('asap')}</span>`:`<span class="due">${dLabel(fd[0],fd[1])}</span>`):''}<span class="cnt">${t('toDoCount',{n:todos.length,s:plural(todos.length)})}</span></span>${
     first.say?`<p class="use"><button type="button" class="chip cmd say" data-kind="cmd" data-v="${esc(first.say)}" data-copy="${esc(first.say)}" title="${t('copyAndPaste')}"><b class="cl">${first.kind==='去办'||first.kind==='确认'?t('doAfter'):t('decideAfter')}</b><span class="v">${esc(first.say)}</span></button></p>`:''}`:'';
-  const runLi=r=>`<li data-item data-k="b-${esc(r.id)}"><span class="rw">${esc(r.what)}</span>${r.name?` <span class="rk">· ${enumLabel('runKind',r.kind)} ${LANG==='en'?'“'+esc(r.name)+'”':'「'+esc(r.name)+'」'}${r.sched?' · '+esc(r.sched):''}</span>`:''}${
+  const runLi=r=>`<li data-item data-k="b-${esc(r.id)}" data-view-id="run:${esc(r.id)}"><span class="rw">${esc(r.what)}</span>${r.name?` <span class="rk">· ${enumLabel('runKind',r.kind)} ${LANG==='en'?'“'+esc(r.name)+'”':'「'+esc(r.name)+'」'}${r.sched?' · '+esc(r.sched):''}</span>`:''}${
     r.ref?`<button type="button" class="sidc" data-copy="${esc(r.ref)}" title="${LANG==='en'?'Copy full ID':'复制完整 ID'}">${r.kind==='session'?'session':LANG==='en'?'task':'任务'} ID ${esc(r.ref.slice(0,8))}</button>`:''}${r.status==='不确定'?`<span class="rk"> · ${LANG==='en'?'status unclear':'不确定还在不在跑'}</span>`:''}${ev(r.turns,'r'+r.id)}${
     r.done_when?`<span class="rd"><span class="lab">${t('howCheck')}</span>${esc(r.done_when)}</span>`:''}</li>`;
   const runsH=runs.length?`<div class="bg" data-row="${t('background')}"><p class="bh">${t('background')}<span class="c">${runs.length}</span><span class="bs">${t('backgroundNote')}</span></p><ul class="runs">${runs.slice(0,3).map(runLi).join('')}</ul>${runs.length>3?`<details class="tmore"><summary>${t('moreBackground',{n:runs.length-3,s:plural(runs.length-3)})}</summary><ul class="runs">${runs.slice(3).map(runLi).join('')}</ul></details>`:''}</div>`:'';
-  const nowH=(now.doing||now.who||runs.length||first)?`<div class="now" data-row="${t('now')}"><p class="nh"><span class="nl">${t('now')}</span>${now.who?`<b class="nw">${esc(now.who)}</b>`:''}${stale}</p><span data-item>${
+  const nowView=JSON.stringify({who:now.who||'',doing:now.doing||'',until:now.until||'',see:now.see||'',until_date:now.until_date||'',runs:runs.map(r=>({id:r.id,what:r.what,status:r.status,name:r.name,sched:r.sched,done_when:r.done_when})),next:first?.id||''});
+  const nowH=(now.doing||now.who||runs.length||first)?`<div class="now" data-row="${t('now')}" data-view-id="now" data-view-content="${esc(nowView)}"><p class="nh"><span class="nl">${t('now')}</span>${now.who?`<b class="nw">${esc(now.who)}</b>`:''}${stale}</p><span data-item>${
     now.doing?`<span class="np">${esc(now.doing)}</span>`:''}${now.until?`<span class="np"><span class="lab">${t('when')}</span>${esc(now.until)}${past?(/起|之后|以后|后可|后再|after|later|from|by\b/i.test(now.until)?`<span class="past ok">${t('nowCanCheck')}</span>`:`<span class="past">${LANG==='en'?'overdue':'已过'}</span>`):''}</span>`:''}${
     now.see?`<span class="np"><span class="lab">${t('where')}</span>${esc(now.see)}</span>`:''}</span>${uses(P.now_use,'')}${ptr}</div>`:'';
   let h=`<header data-k="head">
     <p class="kicker"><span class="kt">${t('handoff')} · ${t('organizedThrough',{n:D.through})} · ${esc((span[0]||'').slice(0,5))} → ${esc((span[1]||'').slice(0,5))}${D.n_turns>D.through?`<span class="kn2">${t('conversationThrough',{n:D.n_turns})}</span>`:''}</span><button type="button" class="sidc" data-copy="${esc(sid)}" title="${t('copySession')}">session ${esc(sid.slice(0,8))}</button></p>
+    <div id="viewed-status" class="viewed-status" role="status" aria-live="polite"><span class="vsc"></span><button type="button" data-mark-read>${t('markRead')}</button></div>
     <h1 data-f="title">${esc(P.title)}</h1>
     ${P.lede?`<p class="lede">${withRefs(P.lede)}</p>`:''}
     ${keys.length?`<div class="keynums" data-row="${t('keyNumbers')}">${keys.map(k=>{const hist=k.hist||[],fig=hist.some(x=>stepsVals.has(num(x.value)))?figOf(k):null;
-      return `<div class="kn" data-item data-k="n-${esc(k.id)}"><span class="kl">${esc(k.label)}${k.scope?` · ${esc(k.scope)}`:''}${ev(k.turns,'k'+k.id)}</span><span class="kv">${esc(k.value)}</span>${
+      return `<div class="kn" data-item data-k="n-${esc(k.id)}" data-view-id="key:${esc(k.id)}"><span class="kl">${esc(k.label)}${k.scope?` · ${esc(k.scope)}`:''}${ev(k.turns,'k'+k.id)}</span><span class="kv">${esc(k.value)}</span>${
         k.includes?`<span class="ki">${esc(k.includes)}</span>`:''}${k.vs?`<span class="kvs">${t('compare')}${esc(k.vs)}</span>`:''}${
         fig?`<span class="kh"><a class="dref" href="#fig-${esc(fig)}" data-fig="${esc(fig)}">${t('seeFigure')}</a></span>`:hist.length?`<span class="kh">${t('formerly')} ${hist.map(x=>`<s>${esc(x.value)}</s>${x.why?paren(esc(x.why)):''}`).join(' → ')}</span>`:''}${
         k.as_of?`<span class="kvs">${t('asOf')} ${esc(asOf(k.as_of))}</span>`:''}</div>`}).join('')}</div>`:''}
@@ -1133,9 +1216,9 @@ function render(){
     h+=`<section class="module" id="s-todo" data-k="todo"><h2 data-f="title">${t('toDoSection')}<span class="n">${todos.length}</span>${legend?`<span class="sub">${t('bookedLegend')}</span>`:''}</h2>${th}</section>`;
   }
   if(dec.length||dmore.length||dmin.length||dold.length){
-    const small=d=>`<li id="dec-${esc(d.id)}" class="${d.where==='old'?'old':''}" data-k="d-${esc(d.id)}"><span class="no">${esc(d.no)}</span><span class="t">${d.where==='old'?`<s>${withRefs(d.text)}</s>`:withRefs(d.text)}${ev(d.turns,'d'+d.id)}</span>${d.by?`<span class="by">→ ${LANG==='en'?'superseded by ':'被'}${esc(d.by)}${LANG==='en'?'':'取代'}</span>`:d.where==='old'?`<span class="by">→ ${LANG==='en'?'superseded':'已被取代'}</span>`:''}${why(d)}</li>`;
+    const small=d=>`<li id="dec-${esc(d.id)}" class="${d.where==='old'?'old':''}" data-k="d-${esc(d.id)}" data-view-id="decision:${esc(d.id)}"><span class="no">${esc(d.no)}</span><span class="t">${d.where==='old'?`<s>${withRefs(d.text)}</s>`:withRefs(d.text)}${ev(d.turns,'d'+d.id)}</span>${d.by?`<span class="by">→ ${LANG==='en'?'superseded by ':'被'}${esc(d.by)}${LANG==='en'?'':'取代'}</span>`:d.where==='old'?`<span class="by">→ ${LANG==='en'?'superseded':'已被取代'}</span>`:''}${why(d)}</li>`;
     const why=d=>{if(!d.why)return'';const m=String(d.why).match(/^\s*代价(?:是|：|:)\s*/);return `<span class="why"><span class="lab">${m?t('cost'):t('why')}</span>${withRefs(m?d.why.slice(m[0].length):d.why)}</span>`};
-    const full=(d,cls,vis)=>`<li id="dec-${esc(d.id)}" class="${cls}"${vis?' data-f="pt"':''} data-k="d-${esc(d.id)}"><span class="no">${esc(d.no)}</span><span class="t">${withRefs(d.text)}${ev(d.turns,'d'+d.id)}</span>${why(d)}${(d.basis||[]).length?`<span class="why"><span class="lab">${t('relatedNumbers')}</span>${esc(d.basis.join(LANG==='en'?'; ':'；'))}</span>`:''}${d.dropped?`<span class="drop"><span class="lab">${t('dropped')}</span>${withRefs(d.dropped)}</span>`:''}</li>`;
+    const full=(d,cls,vis)=>`<li id="dec-${esc(d.id)}" class="${cls}"${vis?' data-f="pt"':''} data-k="d-${esc(d.id)}" data-view-id="decision:${esc(d.id)}"><span class="no">${esc(d.no)}</span><span class="t">${withRefs(d.text)}${ev(d.turns,'d'+d.id)}</span>${why(d)}${(d.basis||[]).length?`<span class="why"><span class="lab">${t('relatedNumbers')}</span>${esc(d.basis.join(LANG==='en'?'; ':'；'))}</span>`:''}${d.dropped?`<span class="drop"><span class="lab">${t('dropped')}</span>${withRefs(d.dropped)}</span>`:''}</li>`;
     const topN=dec.filter(d=>d.top).length;
     h+=`<section class="module" id="s-dec" data-k="decisions"><h2 data-f="title">${t('decisionsSection')}<span class="n">${dec.length+dmore.length}</span><span class="sub">${t('decisionsSub')}${topN&&dec.length>topN?(topN===1?t('topDecisionOne'):t('topDecisions',{n:topN})):''}</span></h2><ol class="dec">${
       dec.map((d,i)=>full(d,`${d.top?'top':''}${!d.top&&i&&dec[i-1].top?' rest1':''}`,true)).join('')}</ol>${
@@ -1159,12 +1242,13 @@ function render(){
     h+=`<section class="module" id="s-asks" data-k="asks"><h2 data-f="title">${t('asksSection')}<span class="n">${asks.filter(a=>!a.superseded).length}</span><span class="sub">${t('asksSub')}</span></h2><ol class="asks">${body}</ol></section>`;
   }
   if(outs.length)h+=`<section class="module" id="s-out" data-k="outputs"><h2 data-f="title">${t('outputsSection')}<span class="n">${outs.length+entry.length}</span><span class="sub">${t('outputsSub')}</span></h2><p class="cap">${entry.length?t('entryMore',{n:entry.length}):''}${t('filesGeneratedAt',{when:esc(String(D.generated||'').slice(5,16).replace('T',' '))})}</p><ol class="outs">${
-    outs.map((o,i)=>`<li data-f="pt" data-k="o-${esc(o.id)}">${chip(o.use,o.label)}${ev(o.turns,'o'+o.id)}${o.how&&!(i&&outs[i-1].how===o.how)?`<span class="how">${esc(o.how)}</span>`:''}</li>`).join('')}</ol></section>`;
+    outs.map((o,i)=>`<li data-f="pt" data-k="o-${esc(o.id)}" data-view-id="output:${esc(o.id)}">${chip(o.use,o.label)}${ev(o.turns,'o'+o.id)}${o.how&&!(i&&outs[i-1].how===o.how)?`<span class="how">${esc(o.how)}</span>`:''}</li>`).join('')}</ol></section>`;
   const c=D.cost||{};
   h+=`<footer>${P.spend?`<p class="spend">${t('spend')}<b>${Number(P.spend.credits).toLocaleString('en-US')} credits</b>${paren(t('spendAt',{at:esc(P.spend.at)}))}</p>`:''}${t('footerOrganized',{n:D.through})}${LANG==='en'?' ':''}${t('footerTurnHint')}${(()=>{const tt=D.totals||{},x=[[tt.links,'materialsLink'],[tt.tables,'materialsTable'],[tt.files,'materialsFile'],[tt.research,'materialsResearch']].filter(([n])=>n).map(([n,k])=>n+' '+t(k,{s:plural(n)}));return x.length?paren(`${LANG==='en'?'': '共 '}${x.join(LANG==='en'?', ':'、')}`):''})()}${LANG==='en'?'.':'。'}
     <details class="foot"><summary>${t('spendDetails')}</summary><div class="fb">${t('generated')}${esc(D.generated)} · ${esc(D.model)}<br>${t('buildCost',{n:c.this_version??'—',total:c.all_runs??'—'})}<br>${t('regenerate')}<code>${esc(D.regen||'')}</code></div></details></footer>`;
   document.getElementById('page').innerHTML=h;
   ftAfterRender();
+  applyViewMarks();
   checkAlive(document.getElementById('page'));
   fabState();
 }
@@ -1291,6 +1375,11 @@ async function copy(s){
   const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
   let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok;
 }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-mark-read]');if(!b)return;
+  e.preventDefault();if(!viewed.current)return;
+  viewed.baseline={...viewed.current};saveViewed(viewed.baseline);applyViewMarks();toast(t('markRead'));
+});
 document.addEventListener('click',async e=>{
   const a=e.target.closest('a.ext,a.chip.url');
   if(a&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();openExternal(a.href);a.classList.add('done');return}

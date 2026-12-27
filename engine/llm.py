@@ -188,19 +188,72 @@ def directive(prompt):
     return EN_HEAD + prompt + EN_TAIL if LANG == "en" else prompt
 
 
-def parse_json(out):
-    """First '{' .. last '}' of the reply, tolerant of a code fence or a trailing usage block."""
-    s = re.sub(r"^```(?:json)?\s*|\s*```\s*$", "", out.strip(), flags=re.M)
-    i, j = s.find("{"), s.rfind("}")
-    if i < 0 or j < i:
-        raise ValueError("no JSON object in model output")
+def escape_inner_quotes(s):
+    """Escape a '"' inside a string value unless the next non-space character can follow a closing quote.
+    Models writing Chinese prose often quote a phrase with ASCII quotes ("把"开脉络"打开"), which ends the string early."""
+    out, in_str, esc, n = [], False, False, len(s)
+    for k, ch in enumerate(s):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                m = k + 1
+                while m < n and s[m] in " \t\r\n":
+                    m += 1
+                if m < n and s[m] not in ",:}]":
+                    out.append('\\"')
+                    continue
+                in_str = False
+        elif ch == '"':
+            in_str = True
+        out.append(ch)
+    return "".join(out)
+
+
+def _loads(s):
     try:
-        return json.loads(s[i:j + 1], strict=False)   # strict=False: a raw newline or tab inside a string is not an error
+        return json.loads(s, strict=False)   # strict=False: a raw newline or tab inside a string is not an error
     except json.JSONDecodeError as e:
         if not e.msg.startswith("Extra data"):
             raise
         # a complete object followed by more text with a '}' (a second object, a note): keep the first object
-        return json.JSONDecoder(strict=False).raw_decode(s, i)[0]
+        return json.JSONDecoder(strict=False).raw_decode(s)[0]
+
+
+def parse_json(out):
+    """First '{' .. last '}' of the reply, tolerant of a code fence, a trailing usage block and unescaped quotes."""
+    s = re.sub(r"^```(?:json)?\s*|\s*```\s*$", "", out.strip(), flags=re.M)
+    i, j = s.find("{"), s.rfind("}")
+    if i < 0 or j < i:
+        raise ValueError("no JSON object in model output")
+    s = s[i:j + 1]
+    try:
+        return _loads(s)
+    except json.JSONDecodeError as e:
+        try:
+            return _loads(escape_inner_quotes(s))
+        except json.JSONDecodeError:
+            pass
+        near = s[max(0, e.pos - 60):e.pos + 20].replace("\n", " ")
+        raise ValueError(f"{e.msg} (line {e.lineno} col {e.colno}), near: …{near}…") from None
+
+
+FAILED_KEEP = 20
+
+
+def _keep_failed(tag, attempt, out):
+    """Keep a reply that could not be parsed, so a failed build can be diagnosed later; only the newest few stay."""
+    try:
+        d = core.DATA / "failed"
+        d.mkdir(parents=True, exist_ok=True)
+        safe = re.sub(r"[^\w.-]+", "_", tag or "call")
+        (d / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}-{safe}-{attempt}.txt").write_text(out, encoding="utf-8")
+        for old in sorted(d.glob("*.txt"))[:-FAILED_KEEP]:
+            old.unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 def call_json(prompt, model=None, tag="", retries=1, costs=None, timeout=1500):
@@ -216,5 +269,6 @@ def call_json(prompt, model=None, tag="", retries=1, costs=None, timeout=1500):
         try:
             return parse_json(out)
         except Exception as e:   # noqa: BLE001
-            last = str(e)[:160]
+            last = str(e)[:240]
+            _keep_failed(tag, attempt + 1, out)
     raise ValueError(f"{tag}: no valid JSON after {retries + 1} attempts: {last}")
